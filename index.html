@@ -785,5 +785,54 @@ button{touch-action:manipulation}
 }
 </style>
 
+
+<style>
+/* Modules fonctionnels additionnels — palette et composants existants conservés */
+.et-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+.et-actions button{width:auto;flex:1 1 150px}
+.et-chart{width:100%;height:220px;display:block;margin-top:12px}
+.et-kpi{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px}
+.et-kpi .box{margin:0}
+.et-dialog{width:min(620px,calc(100% - 24px));max-height:85vh;overflow:auto;margin:auto;padding:22px;border:1px solid var(--line);border-radius:20px;background:var(--bg);color:var(--ink)}
+.et-dialog::backdrop{background:#000a}
+.et-dialog h2{margin-bottom:12px}
+.et-dialog .et-close{margin-top:16px}
+.et-profile-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.et-profile-grid .box{margin:0}
+.et-muted{color:var(--mut)}
+.et-notice{padding:12px 14px;border:1px solid var(--line);border-radius:12px;margin-top:10px}
+@media(max-width:480px){.et-profile-grid{grid-template-columns:1fr}.et-actions{display:grid;grid-template-columns:1fr}.et-actions button{width:100%}}
+@media print{.et-no-print{display:none!important}}
+</style>
+<script>
+(()=>{
+'use strict';
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const fmt=n=>(+n||0).toLocaleString('fr-FR');
+const money=n=>fmt(n)+' FCFA';
+const safe=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const csv=(name,rows)=>{const content='\ufeff'+rows.map(r=>r.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(';')).join('\r\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([content],{type:'text/csv;charset=utf-8'}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1500)};
+const addBox=(section,title,html)=>{const b=document.createElement('div');b.className='box';b.innerHTML='<b>'+title+'</b>'+html;section.append(b);return b};
+const dlg=document.createElement('dialog');dlg.className='et-dialog';dlg.id='etProfile';document.body.append(dlg);
+function profile(e){const total=pays.filter(p=>p.id==e.id).reduce((s,p)=>s+(+p.montant||0),0);const frais=+(prefs.frais[e.classe]||0);const notes=e.notes||[];const avg=notes.length?(notes.reduce((s,n)=>s+(+n.note||0),0)/notes.length).toFixed(2)+'/20':'Aucune note';dlg.innerHTML=`<h2>${safe(e.nom)}</h2><p class="et-muted">Matricule : ${safe(mat(e))} · Classe : ${safe(e.classe)}</p><div class="et-profile-grid" style="margin-top:14px"><div class="box">Téléphone parent<br><b>${safe(e.tel||'Non renseigné')}</b></div><div class="box">Moyenne simple<br><b>${avg}</b></div><div class="box">Total versé<br><b>${money(total)}</b></div><div class="box">Reste à payer<br><b>${money(Math.max(0,frais-total))}</b></div></div><div class="box" style="margin-top:12px"><b>Historique des versements</b><ul>${pays.filter(p=>p.id==e.id).map(p=>`<li><span>${safe(p.mode)}<br><small>${p.date?new Date(p.date).toLocaleDateString('fr-FR'):'Date inconnue'}</small></span><b>${money(p.montant)}</b></li>`).join('')||'<li>Aucun versement</li>'}</ul></div><div class="box"><b>Notes</b><ul>${notes.map(n=>`<li><span>${safe(n.mat)}<br><small>Trimestre ${n.tri||1} · Coef. ${n.coef||1}</small></span><b>${safe(n.note)}/20</b></li>`).join('')||'<li>Aucune note enregistrée</li>'}</ul></div><button type="button" class="et-close">Fermer</button>`;dlg.querySelector('.et-close').onclick=()=>dlg.close();dlg.showModal()}
+// Ajout du bouton Fiche dans chaque ligne élève, sans réécrire le moteur existant.
+const studentList=$('#eleves');
+if(studentList){const decorate=()=>studentList.querySelectorAll('li').forEach(li=>{const edit=li.querySelector('[data-modif]');if(!edit||li.querySelector('[data-et-profile]'))return;const b=document.createElement('button');b.type='button';b.className='modif';b.textContent='Fiche';b.dataset.etProfile=edit.dataset.modif;b.style.width='auto';edit.parentElement.append(b)});new MutationObserver(decorate).observe(studentList,{childList:true,subtree:true});decorate();studentList.addEventListener('click',ev=>{const b=ev.target.closest('[data-et-profile]');if(b){const e=find(b.dataset.etProfile);if(e)profile(e)}})}
+// Exports faciles à retrouver dans les rubriques concernées.
+const elevesSection=$('[data-v="Élèves"]');
+if(elevesSection){const box=addBox(elevesSection,'Exporter les données',`<p class="et-muted">Téléchargez la liste des élèves au format CSV, compatible avec Excel.</p><div class="et-actions"><button type="button" id="etExportStudents">Exporter les élèves</button></div>`);box.querySelector('#etExportStudents').onclick=()=>csv('edutech-eleves.csv',[['Matricule','Nom','Classe','Téléphone parent','Total versé','Frais','Reste'],...eleves.map(e=>{const paid=pays.filter(p=>p.id==e.id).reduce((s,p)=>s+(+p.montant||0),0),fee=+(prefs.frais[e.classe]||0);return[mat(e),e.nom,e.classe,e.tel||'',paid,fee,Math.max(0,fee-paid)]})])}
+const paySection=$('[data-v="Paiements"]');
+if(paySection){const box=addBox(paySection,'Rapport financier',`<p class="et-muted">Synthèse calculée à partir des versements enregistrés sur cet appareil.</p><div id="etFinanceSummary" class="et-notice"></div><div class="et-actions"><button type="button" id="etExportPays">Exporter les paiements</button><button type="button" class="modif" id="etPrintFinance">Imprimer le bilan</button></div>`);const update=()=>{const total=pays.reduce((s,p)=>s+(+p.montant||0),0),expected=eleves.reduce((s,e)=>s+(+prefs.frais[e.classe]||0),0);box.querySelector('#etFinanceSummary').innerHTML=`Total encaissé : <b>${money(total)}</b><br>Frais théoriques : <b>${money(expected)}</b><br>Reste théorique : <b>${money(Math.max(0,expected-total))}</b><br>Nombre de versements : <b>${pays.length}</b>`};update();new MutationObserver(update).observe($('#pays'),{childList:true,subtree:true});box.querySelector('#etExportPays').onclick=()=>csv('edutech-paiements.csv',[['Élève','Matricule','Montant FCFA','Mode','Date'],...pays.map(p=>{const e=find(p.id);return[e?.nom||'Élève supprimé',e?mat(e):'',p.montant,p.mode,p.date||'']})]);box.querySelector('#etPrintFinance').onclick=()=>{const total=pays.reduce((s,p)=>s+(+p.montant||0),0),expected=eleves.reduce((s,e)=>s+(+prefs.frais[e.classe]||0),0);imprimer('Bilan financier',`<p>Total encaissé : <b>${money(total)}</b></p><p>Frais théoriques : ${money(expected)}</p><p>Reste théorique : ${money(Math.max(0,expected-total))}</p><table><tr><th>Élève</th><th>Montant</th><th>Mode</th><th>Date</th></tr>${pays.map(p=>`<tr><td>${safe(find(p.id)?.nom||'Élève supprimé')}</td><td>${money(p.montant)}</td><td>${safe(p.mode)}</td><td>${p.date?new Date(p.date).toLocaleDateString('fr-FR'):'-'}</td></tr>`).join('')}</table>`)}}
+// Classement par classe et par trimestre, calculé depuis les notes déjà saisies.
+const noteSection=$('[data-v="Notes"]');
+if(noteSection){const box=addBox(noteSection,'Classement de la classe',`<label>Classe<select id="etRankClass"></select></label><label>Trimestre<select id="etRankTerm"><option value="1">Trimestre 1</option><option value="2">Trimestre 2</option><option value="3">Trimestre 3</option></select></label><ol id="etRanking" style="padding-left:22px;margin-top:12px"></ol>`);const cl=box.querySelector('#etRankClass'),term=box.querySelector('#etRankTerm'),list=box.querySelector('#etRanking');cl.innerHTML=CLASSES.map(c=>`<option>${safe(c)}</option>`).join('');const draw=()=>{const rows=eleves.filter(e=>e.classe===cl.value).map(e=>{const ns=(e.notes||[]).filter(n=>(n.tri||1)==term.value);const avg=ns.length?ns.reduce((s,n)=>s+(+n.note||0),0)/ns.length:null;return{e,avg}}).filter(x=>x.avg!==null).sort((a,b)=>b.avg-a.avg);list.innerHTML=rows.map((x,i)=>`<li><span>${i+1}. ${safe(x.e.nom)}</span><b>${x.avg.toFixed(2)}/20</b></li>`).join('')||'<li>Aucune note pour cette sélection.</li>'};cl.onchange=term.onchange=draw;draw()}
+// Graphique des encaissements mensuels dans le tableau de bord.
+const dash=$('[data-v="Tableau de bord"]');
+if(dash){const chart=addBox(dash,'Évolution des encaissements',`<p class="et-muted">Montants enregistrés par mois sur les 6 derniers mois.</p><canvas class="et-chart" id="etRevenueChart" aria-label="Graphique des recettes mensuelles"></canvas>`);const canvas=chart.querySelector('canvas'),ctx=canvas.getContext('2d');const drawChart=()=>{const w=Math.max(280,canvas.clientWidth),h=220,dpr=window.devicePixelRatio||1;canvas.width=w*dpr;canvas.height=h*dpr;ctx.scale(dpr,dpr);ctx.clearRect(0,0,w,h);const now=new Date(),months=[];for(let i=5;i>=0;i--){const d=new Date(now.getFullYear(),now.getMonth()-i,1);months.push({label:d.toLocaleDateString('fr-FR',{month:'short'}),value:pays.filter(p=>{if(!p.date)return false;const x=new Date(p.date);return x.getFullYear()===d.getFullYear()&&x.getMonth()===d.getMonth()}).reduce((s,p)=>s+(+p.montant||0),0)})}const max=Math.max(1,...months.map(x=>x.value)),left=8,right=8,top=20,bottom=32,plot=h-top-bottom,bw=(w-left-right)/months.length*.52;ctx.font='11px system-ui';ctx.textAlign='center';months.forEach((m,i)=>{const x=left+(i+.5)*(w-left-right)/months.length,bh=m.value/max*(plot-22);ctx.fillStyle=getComputedStyle(document.documentElement).getPropertyValue('--pri').trim()||'#a5dcff';ctx.globalAlpha=.85;ctx.fillRect(x-bw/2,top+plot-bh,bw,bh);ctx.globalAlpha=1;ctx.fillStyle=getComputedStyle(document.documentElement).getPropertyValue('--mut').trim()||'#98a2b0';ctx.fillText(m.label,x,h-10);if(m.value)ctx.fillText(fmt(m.value),x,Math.max(12,top+plot-bh-6))})};drawChart();addEventListener('resize',drawChart);}
+// Alertes utiles, calculées localement.
+if(dash){const box=addBox(dash,'Points à surveiller',`<div id="etAlerts" class="et-notice" role="status"></div>`);const update=()=>{const unpaid=eleves.filter(e=>{const paid=pays.filter(p=>p.id==e.id).reduce((s,p)=>s+(+p.montant||0),0);return (+prefs.frais[e.classe]||0)>paid});const missing=eleves.filter(e=>!(e.notes||[]).length);box.querySelector('#etAlerts').innerHTML=`<b>${unpaid.length}</b> élève(s) avec un solde à payer.<br><b>${missing.length}</b> élève(s) sans note enregistrée.`};update();new MutationObserver(update).observe($('#eleves'),{childList:true,subtree:true});new MutationObserver(update).observe($('#pays'),{childList:true,subtree:true})}
+})();
+</script>
+
 </body>
 </html>
