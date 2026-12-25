@@ -269,6 +269,8 @@ CLASSES.forEach(c=>{
 const eleves=[{id:1,nom:'Ama Koffi',classe:'CM2',notes:[]},{id:2,nom:'Kodjo Mensah',classe:'6e',notes:[]}];
 const pays=[{id:1,montant:25000,mode:'TMoney'}];
 const find=id=>eleves.find(e=>e.id==id);
+// Normalisation des anciennes données : chaque élève doit avoir une liste de notes.
+eleves.forEach(e=>{if(!Array.isArray(e.notes))e.notes=[]});
 const mat=e=>'ET-2026-'+String(e.id).padStart(4,'0');
 
 const SESSION=(()=>{try{return sessionStorage.getItem('edutogo-session')}catch(e){return null}})();
@@ -297,8 +299,8 @@ function render(){
     const rappel=reste?`<br><small>Reste : ${fcfa(reste)} FCFA</small><br>${wa(e,`Rappel : il reste ${fcfa(reste)} FCFA à payer pour la scolarité de ${e.nom} (${e.classe}).`,'Rappeler sur WhatsApp')}`:'';
     return `<li><span>${esc(e.nom)}${etat}<br><small>${mat(e)}, ${e.classe}</small>${rappel}</span><span class="fin"><button type="button" class="modif" data-modif="${e.id}">Modifier</button><button type="button" class="suppr" data-eleve="${e.id}">Supprimer</button></span></li>`;
   }).join('')||'<li>Aucun élève trouvé.</li>';
-  $('#pays').innerHTML=pays.map((p,i)=>{const e=find(p.id);return `<li><span>${esc(e.nom)}<br><small>${p.mode}, ${quand(p)}</small><br>${wa(e,`Reçu : ${e.nom} (${mat(e)}), ${fcfa(p.montant)} FCFA, ${p.mode}, ${quand(p)}.`,'Envoyer le reçu')}</span><span class="fin">${fcfa(p.montant)} FCFA<button type="button" class="suppr" data-pay="${i}">Supprimer</button></span></li>`}).join('')||'<li>Aucun versement.</li>';
-  $('#bull').innerHTML=eleves.map(e=>`<li><span>${esc(e.nom)}<br><small>${e.notes.map(n=>esc(n.mat)+' : '+n.note).join(', ')||'Aucune note'}</small>${e.notes.length?'<br>'+wa(e,`Bulletin de ${e.nom}, ${e.classe}\n`+e.notes.map(n=>n.mat+' : '+n.note+'/20').join('\n')+'\nMoyenne : '+moy(e),'Envoyer le bulletin'):''}</span>${e.notes.length?moy(e):''}</li>`).join('');
+  $('#pays').innerHTML=pays.map((p,i)=>{const e=find(p.id);const nom=e?esc(e.nom):'Élève supprimé';const lien=e?wa(e,`Reçu : ${e.nom} (${mat(e)}), ${fcfa(p.montant)} FCFA, ${p.mode}, ${quand(p)}.`,'Envoyer le reçu'):'';return `<li><span>${nom}<br><small>${esc(p.mode||'Paiement')}, ${quand(p)}</small><br>${lien}</span><span class="fin">${fcfa(+p.montant||0)} FCFA<button type="button" class="suppr" data-pay="${i}">Supprimer</button></span></li>`}).join('')||'<li>Aucun versement.</li>';
+  $('#bull').innerHTML=eleves.map(e=>{const notes=Array.isArray(e.notes)?e.notes:[];return `<li><span>${esc(e.nom)}<br><small>${notes.map(n=>esc(n.mat)+' : '+n.note).join(', ')||'Aucune note'}</small>${notes.length?'<br>'+wa(e,`Bulletin de ${e.nom}, ${e.classe}\n`+notes.map(n=>n.mat+' : '+n.note+'/20').join('\n')+'\nMoyenne : '+moy({...e,notes}),'Envoyer le bulletin'):''}</span>${notes.length?moy({...e,notes}):''}</li>`}).join('');
   $$('.who').forEach(s=>{const v=s.value;s.innerHTML=eleves.map(e=>`<option value="${e.id}">${esc(e.nom)}</option>`).join('');if(v)s.value=v});
 }
 function compter(){
@@ -310,7 +312,9 @@ function compter(){
   });
 }
 function show(v){
-  if(v==='Tableau de bord'){render();compter()}
+  if(v==='Tableau de bord'){
+    try{render();compter()}catch(err){console.error('EduTech - erreur de rendu du tableau de bord :',err);}
+  }
   $('#hello').textContent='Bonjour'+(prefs.ecole?', '+prefs.ecole:'');
   const t=new Date();
   $('#days').innerHTML=[-3,-2,-1,0,1,2,3].map(i=>{const d=new Date(t);d.setDate(t.getDate()+i);return `<span class="${i?'':'on'}">${d.toLocaleDateString('fr-FR',{weekday:'short'})}<br>${d.getDate()}</span>`}).join('');
@@ -604,7 +608,7 @@ input[type=range]{background:none;border:0;box-shadow:none;padding:0;accent-colo
 <h3>Sécurité</h3><p>Le PIN limite l’accès dans l’application, mais ne chiffre pas les données. N’utilisez qu’un appareil de confiance et déconnectez-vous après usage.</p>
 <h3>Enfants</h3><p>Les données concernent des mineurs : l’établissement informe les parents ou tuteurs et recueille leur accord lorsque la loi l’exige.</p>
 <h3>Vos droits</h3><p>Les parents peuvent demander à consulter, corriger ou faire supprimer les données, ou s’opposer à leur traitement, en s’adressant à l’établissement. Cadre : loi togolaise n° 2019-014 sur la protection des données à caractère personnel. Autorité de contrôle : IPDCP.</p>
-<h3>Contact</h3><p>RaimixTech : <a href="mailto:rndegbe@gmail.com">rndegbe@gmail.com</a>, <a href="https://wa.me/22896057747?s=p">+228 96 05 77 47</a>, <a href="https://wa.me/22871391297?s=p">+228 71 39 12 97</a></p>
+<h3>Contact</h3><p>RaimixTech : <a href="mailto:rndegbe@gmail.com">rndegbe@gmail.com</a>, <a href="tel:+22896057747">+228 96 05 77 47</a>, <a href="tel:+22871391297">+228 71 39 12 97</a></p>
 <form method="dialog" style="margin-top:16px"><button>Fermer</button></form>
 </dialog>
 <script>
