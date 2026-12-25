@@ -1032,3 +1032,38 @@ if(dash){const box=addBox(dash,'Points à surveiller',`<div id="etAlerts" class=
 
 </body>
 </html>
+<!-- Correctif mobile ciblé : calendrier masqué et tableau de bord mieux équilibré -->
+<style id="edutech-mobile-dashboard-fix">
+/* Le mini-calendrier n'apporte rien sur le tableau de bord mobile et se comprimait en colonne. */
+@media screen and (max-width: 699px) {
+  #days { display: none !important; }
+  [data-v="Tableau de bord"] { min-width: 0; width: 100%; }
+  [data-v="Tableau de bord"] .hero {
+    width: 100%; box-sizing: border-box; margin-bottom: 14px !important;
+  }
+  [data-v="Tableau de bord"] .stats {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 10px !important;
+    width: 100%; box-sizing: border-box;
+  }
+  [data-v="Tableau de bord"] .stats > .box {
+    min-width: 0; width: auto; box-sizing: border-box;
+    overflow-wrap: anywhere; margin: 0 !important;
+  }
+  [data-v="Tableau de bord"] .stats > .box:last-child {
+    grid-column: 1 / -1 !important;
+  }
+  [data-v="Tableau de bord"] > .box,
+  [data-v="Tableau de bord"] > div:not(.hero):not(.stats) > .box {
+    min-width: 0; max-width: 100%; width: 100%; box-sizing: border-box;
+  }
+  [data-v="Tableau de bord"] .et-chart,
+  [data-v="Tableau de bord"] canvas { display: block; max-width: 100%; }
+}
+@media screen and (max-width: 380px) {
+  [data-v="Tableau de bord"] .stats { gap: 8px !important; }
+  [data-v="Tableau de bord"] .stats > .box { padding: 11px !important; font-size: .78rem; }
+  [data-v="Tableau de bord"] .stats b { font-size: 1.25rem !important; }
+}
+</style>
