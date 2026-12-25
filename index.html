@@ -725,5 +725,65 @@ button{touch-action:manipulation}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 </style>
 
+
+<style>
+/* Espacement mobile : conserver le design, aérer uniquement la disposition */
+@media screen and (max-width: 699px) {
+  #app main { padding-left: 16px; padding-right: 16px; }
+
+  /* Toutes les grandes cartes passent l'une sous l'autre */
+  .stats {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+  }
+  .stats .box,
+  .stats .box:last-child {
+    grid-column: auto;
+    width: 100%;
+    margin: 0;
+    padding: 18px;
+  }
+
+  /* Formulaire et liste : une seule colonne avec un vrai espace */
+  .cols {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 18px;
+  }
+  .cols > .box,
+  .cols > form.box {
+    width: 100%;
+    margin: 0;
+  }
+
+  /* Espacement régulier entre les blocs du contenu */
+  [data-v] > .box,
+  [data-v] > .hero,
+  [data-v] > .stats,
+  [data-v] > .cols,
+  [data-v] > #fIA {
+    margin-bottom: 18px;
+  }
+  [data-v] > .stats { margin-top: 16px; }
+
+  /* Les cartes ajoutées au tableau de bord */
+  [data-v="Tableau de bord"] > div:not(.hero):not(.stats) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+    margin-top: 18px;
+  }
+  [data-v="Tableau de bord"] > div:not(.hero):not(.stats) > .box {
+    width: 100%;
+    margin: 0;
+  }
+
+  /* Éviter que les éléments d'une carte se touchent */
+  .box form,
+  form.box { gap: 16px; }
+  .box li { padding-top: 15px; padding-bottom: 15px; }
+}
+</style>
+
 </body>
 </html>
