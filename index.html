@@ -623,5 +623,40 @@ for(const [niveau,liste] of Object.entries(GROUPES)){
 ancien.replaceWith(zone);
 })();
 </script>
+<!-- Menu à gauche sur téléphone -->
+<style>
+#btnMenu,#voile{display:none}
+@media screen and (max-width:999px){
+  #btnMenu{display:block;position:fixed;top:calc(10px + env(safe-area-inset-top,0px));left:10px;z-index:12;width:46px;padding:0;font-size:22px;background:var(--plein);color:var(--ink);border:1px solid var(--line)}
+  :root #btnMenu:hover{background:var(--plein);color:var(--ink);transform:none}
+  #voile{position:fixed;inset:0;background:#0008;z-index:10}
+  #voile.ouvert{display:block}
+  :root #app nav{top:0;bottom:0;left:0;right:auto;width:240px;max-width:80%;flex-direction:column;overflow-y:auto;padding:calc(68px + env(safe-area-inset-top,0px)) 10px 16px;border-radius:0 20px 20px 0;background-color:var(--plein);z-index:11;transform:translateX(-105%);visibility:hidden;transition:transform .25s,visibility .25s}
+  :root #app nav.ouvert{transform:none;visibility:visible}
+  :root #app nav button{flex:0 0 auto;text-align:left;font-size:.95rem;padding:12px 14px}
+  #app main{padding-top:calc(68px + env(safe-area-inset-top,0px));padding-bottom:24px}
+}
+</style>
+<script>
+(()=>{
+  const app=document.getElementById('app'), nav=app.querySelector('nav');
+  const bouton=document.createElement('button');
+  bouton.type='button';bouton.id='btnMenu';bouton.textContent='☰';
+  const voile=document.createElement('div');
+  voile.id='voile';
+  app.append(bouton,voile);
+  const ouvrir=oui=>{
+    nav.classList.toggle('ouvert',oui);
+    voile.classList.toggle('ouvert',oui);
+    bouton.setAttribute('aria-expanded',oui);
+    bouton.setAttribute('aria-label',oui?'Fermer le menu':'Ouvrir le menu');
+  };
+  bouton.onclick=()=>ouvrir(!nav.classList.contains('ouvert'));
+  voile.onclick=()=>ouvrir(false);
+  nav.addEventListener('click',ev=>{if(ev.target.closest('button'))ouvrir(false)});
+  addEventListener('keydown',ev=>{if(ev.key==='Escape')ouvrir(false)});
+  ouvrir(false);
+})();
+</script>
 </body>
 </html>
