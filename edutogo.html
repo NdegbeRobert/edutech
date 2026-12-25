@@ -1,0 +1,627 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>EduTech</title>
+<style>
+:root{--bg:#050608;--ink:#f4f6f8;--mut:#98a2b0;--line:#ffffff17;--pri:#a5dcff;--rouge:#e5324b;--verre:linear-gradient(160deg,#ffffff14,#ffffff06);color-scheme:dark}
+*{box-sizing:border-box;margin:0}
+[hidden]{display:none!important}
+body{font:15px/1.55 "Segoe UI Variable Text","Segoe UI",system-ui,sans-serif;color:var(--ink);min-height:100vh;background:radial-gradient(60% 50% at 80% 0,#1c4a6e66,transparent),radial-gradient(50% 50% at 0 100%,#6e142666,transparent),var(--bg);background-attachment:fixed}
+h1{font-size:1.75rem;font-weight:650;letter-spacing:-.025em;margin-bottom:20px}
+a{color:var(--pri);font-size:.85rem;font-weight:600;text-decoration:none}a:hover{text-decoration:underline}
+small{color:var(--mut)}
+form{display:grid;gap:12px}
+fieldset{border:0;padding:0;display:grid;gap:12px;min-width:0;margin-bottom:8px}
+legend{font-weight:600;margin-bottom:10px}
+label{display:grid;gap:6px;font-size:.85rem;color:var(--mut)}
+input,select,textarea,button{font:inherit;color:var(--ink);width:100%;min-height:46px;padding:11px 14px;border-radius:12px;border:1px solid var(--line);background:#0000004d;transition:border-color .2s,background-color .2s,transform .15s}
+select option{background:#12151b}
+input:focus,select:focus,textarea:focus{border-color:var(--pri)}
+:focus-visible{outline:2px solid var(--pri);outline-offset:2px}
+button{background:#f4f6f8;color:#0b0d11;border:0;font-weight:600;cursor:pointer}
+button:hover{background:#fff}button:active{transform:scale(.98)}
+.box,.hero,nav,#login{background:var(--verre);border:1px solid var(--line);border-radius:20px;-webkit-backdrop-filter:blur(24px) saturate(140%);backdrop-filter:blur(24px) saturate(140%);box-shadow:inset 0 1px 0 #ffffff1a,0 20px 40px #0006}
+.box{padding:22px;margin-bottom:16px}
+#login{max-width:380px;margin:10vh auto;padding:32px}
+main{padding:20px 16px 100px;max-width:1100px}
+.hero{padding:32px;margin-bottom:16px}
+.hero h2{font-size:2rem;font-weight:650;letter-spacing:-.03em;line-height:1.15;margin-bottom:6px}
+.hero button{width:auto;margin-top:18px;padding-inline:22px;background:var(--rouge);color:#fff}
+.hero button:hover{background:#f04a61}
+#days{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin-bottom:16px}
+#days span{border:1px solid var(--line);border-radius:12px;text-align:center;padding:8px 0;font-size:.8rem;color:var(--mut)}
+#days .on{background:#f4f6f8;color:#0b0d11;font-weight:600}
+.stats{display:grid;gap:12px;grid-template-columns:1fr 1fr}
+.stats .box{margin:0;cursor:pointer;color:var(--mut);transition:transform .2s,border-color .2s}
+.stats .box:hover{transform:translateY(-3px);border-color:#ffffff40}
+.stats .box:last-child{grid-column:1/-1}
+.stats b{display:block;margin-top:8px;font-size:2.4rem;font-weight:600;color:var(--ink);font-variant-numeric:tabular-nums}
+ul{list-style:none;padding:0}
+li{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 0;border-bottom:1px solid var(--line)}
+li:last-child{border:0}
+#net{font-size:.8rem;color:var(--mut);margin-bottom:12px}
+#retour{font-size:.9rem;color:var(--pri)}
+nav{position:fixed;left:8px;right:8px;bottom:calc(8px + env(safe-area-inset-bottom,0px));display:flex;gap:2px;padding:5px;z-index:2}
+nav button{background:none;color:var(--mut);font-size:.65rem;font-weight:500;padding:8px 0;min-width:0}
+nav button:hover{background:#ffffff0f;color:var(--ink)}
+nav button[aria-current],nav button[aria-current]:hover{background:#ffffff1f;color:var(--ink)}
+@media(min-width:700px){.stats{grid-template-columns:repeat(3,1fr)}.stats .box:last-child{grid-column:auto}.cols{display:grid;grid-template-columns:320px 1fr;gap:16px;align-items:start}}
+@media(min-width:1000px){nav{top:12px;bottom:12px;left:12px;right:auto;width:200px;flex-direction:column;padding:12px}nav button{text-align:left;font-size:.95rem;padding:11px 14px}main{margin-left:224px;padding:36px}}
+@keyframes entree{from{opacity:0;transform:translateY(10px)}}
+@media(prefers-reduced-motion:no-preference){[data-v]>*,#login{animation:entree .4s ease-out backwards}}
+.tag{display:inline-block;font-size:.72rem;font-weight:600;padding:2px 9px;border-radius:99px;margin-left:8px;border:1px solid currentColor}
+.solde{color:#6ee7a8}.partiel{color:#ffd166}.impaye{color:#ff8093}
+.barre{height:8px;border-radius:9px;background:#ffffff17;overflow:hidden;margin-top:10px}.barre i{display:block;height:100%;background:var(--pri);transition:width .6s}
+.suppr{width:auto;min-height:32px;padding:4px 12px;font-size:.75rem;background:none;color:#ff8093;border:1px solid #ff809355}
+.suppr:hover{background:#ff809322}
+.fin{display:grid;gap:6px;justify-items:end;text-align:right}
+.modif{width:auto;min-height:32px;padding:4px 12px;font-size:.75rem;background:none;color:var(--pri);border:1px solid var(--line)}.modif:hover{background:#ffffff14}
+</style>
+<style>
+/* Réglage Couleur ("origine" garde l'apparence actuelle) */
+:root[data-color=bleu]{--rouge:#2563eb}
+:root[data-color=vert]{--rouge:#0f8a68}
+:root[data-color=violet]{--rouge:#7c3aed}
+:root[data-color=terre]{--rouge:#b4531f}
+:root[data-color]:not([data-color=origine]) body{background:radial-gradient(70% 60% at 80% 0,color-mix(in srgb,var(--rouge) 45%,transparent),transparent),radial-gradient(60% 60% at 0 100%,color-mix(in srgb,var(--rouge) 30%,transparent),transparent),var(--bg);background-attachment:fixed}
+:root[data-color]:not([data-color=origine]) nav button[aria-current]{background:var(--rouge);color:#fff}
+/* Thème clair */
+:root[data-theme=light]{--bg:#eef1f6;--ink:#14181f;--mut:#55606e;--line:#0000001f;--pri:#0b5c8f;--verre:linear-gradient(160deg,#ffffffe6,#ffffffa6);color-scheme:light}
+[data-theme=light] :is(.box,.hero,nav,#login){box-shadow:0 10px 30px #0000001a}
+[data-theme=light] :is(input,select,textarea){background:#fff}
+[data-theme=light] select option{background:#fff}
+[data-theme=light] button:not(.modif,.suppr,nav button,.hero button){background:#14181f;color:#fff}
+[data-theme=light] :is(#days .on){background:#14181f;color:#fff}
+[data-theme=light] .solde{color:#067647}[data-theme=light] .partiel{color:#8a5a00}[data-theme=light] :is(.impaye,.suppr){color:#b4233c}
+[data-theme=light] .barre{background:#0000001a}
+:root[data-theme=light] nav button:hover{background:#0000000d;color:var(--ink)}
+:root[data-theme=light][data-color=origine] nav button[aria-current]{background:#00000014;color:var(--ink)}
+:root[data-theme=light][data-color]:not([data-color=origine]) nav button[aria-current]{background:var(--rouge);color:#fff}
+</style>
+<style>
+/* Agrandissement au survol */
+@media(hover:hover){
+input,select,textarea,button,.stats .box{transition:transform .18s ease,border-color .2s,background-color .2s}
+input:not([type=checkbox]):hover,select:hover,textarea:hover{transform:scale(1.025);border-color:var(--pri)}
+button:hover{transform:scale(1.05)}
+.stats .box:hover{transform:scale(1.04)}
+input[type=checkbox]:hover{transform:scale(1.35)}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+<style>
+/* Effet de verre renforcé */
+body{isolation:isolate}
+body::before,body::after{content:'';position:fixed;z-index:-1;border-radius:50%;pointer-events:none;filter:blur(20px)}
+body::before{width:42vmax;height:42vmax;top:-12vmax;right:-8vmax;background:radial-gradient(circle at 30% 30%,#5ab9ea99,#5ab9ea22 60%,transparent 72%)}
+body::after{width:38vmax;height:38vmax;bottom:-12vmax;left:-6vmax;background:radial-gradient(circle at 60% 40%,color-mix(in srgb,var(--rouge) 65%,transparent),transparent 70%)}
+.box,.hero,nav,#login{background:linear-gradient(135deg,#ffffff1f,#ffffff08 45%,#ffffff12);border:1px solid #ffffff24;border-top-color:#ffffff66;border-left-color:#ffffff40;-webkit-backdrop-filter:blur(28px) saturate(180%);backdrop-filter:blur(28px) saturate(180%);box-shadow:inset 0 1px 1px #ffffff2e,inset 0 -1px 1px #0005,0 18px 45px #0008}
+input,select,textarea{background:#ffffff0d;border-color:#ffffff26;box-shadow:inset 0 1px 3px #0004}
+[data-theme=light] :is(.box,.hero,nav,#login){background:linear-gradient(135deg,#ffffffb3,#ffffff66 45%,#ffffff8c);border-color:#ffffffcc;box-shadow:inset 0 1px 1px #fff,0 16px 40px #1c2b4a24}
+[data-theme=light] :is(input,select,textarea){background:#ffffffb3;border-color:#14181f24;box-shadow:none}
+</style>
+<style>
+/* Intensité du verre : 1 = complet, 0 = opaque */
+:root{--force:1;--plein:#14171f}
+:root[data-theme=light]{--plein:#fff}
+body::before,body::after{opacity:var(--force)}
+.box,.hero,nav,#login,[data-theme=light] :is(.box,.hero,nav,#login){background-color:color-mix(in srgb,var(--plein) calc((1 - var(--force))*100%),transparent);-webkit-backdrop-filter:blur(calc(28px*var(--force))) saturate(calc(100% + 80%*var(--force)));backdrop-filter:blur(calc(28px*var(--force))) saturate(calc(100% + 80%*var(--force)))}
+</style>
+<style>
+/* Halo rouge adouci, contraste, pied de page */
+body::after{background:radial-gradient(circle at 60% 40%,color-mix(in srgb,var(--rouge) 30%,transparent),transparent 70%)}
+:root[data-color=origine] body{background:radial-gradient(60% 50% at 80% 0,#1c4a6e66,transparent),radial-gradient(45% 45% at 0 100%,#6e142633,transparent),var(--bg);background-attachment:fixed}
+:root:not([data-theme=light]){--mut:#c3ccd8}
+:root[data-theme=light]{--mut:#3f4956;--bg:#eef1f6}
+:root[data-theme=light][data-color=origine] body{background:var(--bg)}
+footer{text-align:center;color:var(--mut);font-size:.8rem;padding:24px 0 8px}
+#app>main>footer{border-top:1px solid var(--line);margin-top:24px}
+</style>
+<style>
+/* Calendrier et Assistant masqués, menu mobile plus aéré */
+#days{display:none}
+@media(max-width:999px){nav{overflow-x:auto}nav button{flex:1 0 auto;padding-inline:12px;font-size:.75rem;white-space:nowrap}nav button:hover{transform:none}}
+</style>
+</head>
+<body>
+<section id="login">
+  <h1>EduTech</h1>
+  <form id="fLogin">
+    <input required placeholder="Code établissement" aria-label="Code établissement">
+    <input required type="tel" placeholder="Numéro de téléphone" aria-label="Numéro de téléphone">
+    <input required type="password" inputmode="numeric" placeholder="Code PIN" aria-label="Code PIN">
+    <button>Se connecter</button>
+    <small>Démonstration : toute saisie est acceptée.</small>
+  </form>
+  <footer>© 2026 RaimixTech. EduTech, gestion scolaire.</footer>
+</section>
+
+<div id="app" hidden>
+<nav></nav>
+<main>
+  <p id="net"></p>
+
+  <section data-v="Accueil">
+    <h1>Bienvenue sur EduTech</h1>
+    <div class="hero"><h2>L’école, plus simple à gérer</h2>EduTech aide les établissements du Togo à suivre les élèves, la scolarité et les résultats au même endroit.<br><button type="button" onclick="show('Tableau de bord')">Ouvrir le tableau de bord</button></div>
+    <div class="box"><b>Ce que vous pouvez faire</b><ul>
+      <li>Inscrire les élèves, du CI à la terminale</li>
+      <li>Suivre les versements et les restes à payer</li>
+      <li>Saisir les notes et imprimer les bulletins</li>
+      <li>Envoyer reçus, rappels et bulletins par WhatsApp</li>
+    </ul></div>
+    <div class="box"><b>Notre concept</b><p>Un outil clair, utilisable sur téléphone comme sur ordinateur, pour remplacer les cahiers et les calculs à la main.</p></div>
+  </section>
+
+  <section data-v="Tableau de bord">
+    <h1 id="hello">Bonjour</h1>
+    <div class="hero"><h2>Rentrée bien suivie</h2>Inscrivez vos élèves et encaissez en quelques secondes.<br><button onclick="show('Élèves')">Inscrire un élève</button></div>
+    <div id="days"></div>
+    <div class="stats">
+      <div class="box" onclick="show('Élèves')">Élèves inscrits<b id="nb"></b></div>
+      <div class="box" onclick="show('Paiements')">Encaissé (FCFA)<b id="total"></b></div>
+      <div class="box" onclick="show('Paiements')">Élèves sans versement<b id="due"></b></div>
+    </div>
+    <div class="box" style="margin-top:16px">Scolarité encaissée : <b id="pct"></b><div class="barre"><i id="jauge"></i></div></div>
+  </section>
+
+  <section data-v="Élèves">
+    <h1>Élèves</h1>
+    <div class="cols">
+      <form id="fEleve" class="box">
+        <fieldset>
+          <legend>1. L’élève</legend>
+          <label>Nom et prénoms<input name="nom" required placeholder="Ex. : Koffi Ama"></label>
+          <label>Classe<select name="classe" required><option value="">Choisir une classe</option></select></label>
+        </fieldset>
+        <fieldset>
+          <legend>2. Le parent</legend>
+          <label>Téléphone (facultatif)<input name="tel" type="tel" placeholder="Ex. : 90 12 34 56"></label>
+        </fieldset>
+        <button id="valider">Inscrire l’élève</button>
+        <button type="button" id="annuler" class="modif" hidden>Annuler la modification</button>
+        <p id="retour" role="status"></p>
+      </form>
+      <div class="box"><input id="q" placeholder="Rechercher un élève" aria-label="Rechercher"><ul id="eleves"></ul></div>
+    </div>
+  </section>
+
+  <section data-v="Paiements">
+    <h1>Paiements</h1>
+    <div class="cols">
+      <form id="fPay" class="box">
+        <select name="id" required class="who" aria-label="Élève"></select>
+        <input name="montant" type="number" min="1" required placeholder="Montant en FCFA" aria-label="Montant">
+        <select name="mode" aria-label="Mode"><option>Espèces</option><option>TMoney</option><option>Flooz</option></select>
+        <button>Enregistrer le versement</button>
+      </form>
+      <div class="box"><ul id="pays"></ul></div>
+    </div>
+  </section>
+
+  <section data-v="Notes">
+    <h1>Notes et bulletins</h1>
+    <div class="cols">
+      <form id="fNote" class="box">
+        <select name="id" required class="who" aria-label="Élève"></select>
+        <input name="mat" required placeholder="Matière" aria-label="Matière">
+        <input name="note" type="number" min="0" max="20" step="0.25" required placeholder="Note sur 20" aria-label="Note sur 20">
+        <button>Ajouter la note</button>
+      </form>
+      <div class="box"><ul id="bull"></ul></div>
+    </div>
+  </section>
+
+  <section data-v="Réglages">
+    <h1>Réglages</h1>
+    <div class="box" style="display:grid;gap:12px;max-width:420px">
+      <label>Couleur<select id="color"><option value="origine">Origine (rouge et bleu)</option><option value="vert">Vert</option><option value="bleu">Bleu</option><option value="violet">Violet</option><option value="terre">Terre cuite</option></select></label>
+      <label>Thème<select id="theme"><option value="">Sombre (par défaut)</option><option value="light">Clair</option></select></label>
+      <label><span>Effet de verre : <b id="niveau"></b></span><input id="verre" type="range" min="0" max="100" step="10"></label>
+      <label>Nom de l’école<input id="ecole" placeholder="Nom de votre établissement"></label>
+      <details><summary>Scolarité par classe (FCFA)</summary><div id="tarifs" style="display:grid;gap:12px;margin-top:12px"></div></details>
+    </div>
+    <div class="box" style="display:grid;gap:12px;max-width:420px">
+      <b>Sauvegarde des données</b>
+      <button type="button" id="exporter">Télécharger une sauvegarde</button>
+      <label>Restaurer une sauvegarde<input type="file" id="fichier" accept=".json,application/json"></label>
+      <button type="button" id="restaurer" hidden>Remplacer les données actuelles</button>
+      <small id="etat" role="status"></small>
+    </div>
+  </section>
+
+  <section data-v="Assistant">
+    <h1>Assistant (brouillon)</h1>
+    <form id="fIA" class="box">
+      <textarea rows="3" required placeholder="Ex. : Inscrire Ama Koffi en CM2" aria-label="Instruction"></textarea>
+      <button>Préparer le brouillon</button>
+      <small id="msg">Rien n’est enregistré sans votre confirmation. Cette démo comprend seulement l’inscription.</small>
+    </form>
+  </section>
+  <footer>© 2026 RaimixTech. EduTech, gestion scolaire.</footer>
+</main>
+</div>
+
+<script>
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const esc=t=>String(t).replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
+const fcfa=n=>n.toLocaleString('fr-FR');
+const lycee=(niveaux,series)=>niveaux.flatMap(n=>series.map(x=>n+' '+x));
+const GROUPES={
+  'Primaire':['CI','CP1','CP2','CE1','CE2','CM1','CM2'],
+  'Collège':['6e','5e','4e','3e'],
+  'Lycée général':['2nde A4','2nde S',...lycee(['1ère','Tle'],['A4','C4','D'])],
+  'Lycée technique':lycee(['2nde','1ère','Tle'],['G1','G2','G3','F1','F2','F3','F4','E','Ti'])
+};
+const CLASSES=Object.values(GROUPES).flat();
+for(const [titre,liste] of Object.entries(GROUPES)){
+  const g=document.createElement('optgroup');g.label=titre;
+  liste.forEach(c=>g.append(new Option(c,c)));
+  $('#fEleve select[name=classe]').append(g);
+}
+CLASSES.forEach(c=>{
+  const l=document.createElement('label'), i=document.createElement('input');
+  i.type='number';i.min=0;i.className='frais';i.dataset.c=c;
+  l.append(c,i);$('#tarifs').append(l);
+});
+const eleves=[{id:1,nom:'Ama Koffi',classe:'CM2',notes:[]},{id:2,nom:'Kodjo Mensah',classe:'6e',notes:[]}];
+const pays=[{id:1,montant:25000,mode:'TMoney'}];
+const find=id=>eleves.find(e=>e.id==id);
+const mat=e=>'ET-2026-'+String(e.id).padStart(4,'0');
+
+const SESSION=(()=>{try{return sessionStorage.getItem('edutogo-session')}catch(e){return null}})();
+const CLE=SESSION?'edutogo:'+SESSION:'edutogo';
+let prefs={accent:2,color:'bleu',theme:'',ecole:'',frais:{CP1:40000,CM2:50000,'6e':70000,'3e':90000}};
+try{const d=JSON.parse(localStorage.getItem(CLE));if(d){eleves.splice(0,eleves.length,...d.eleves);pays.splice(0,pays.length,...d.pays);Object.assign(prefs,d.prefs,d.v?{}:{color:'bleu'})}}catch(e){}
+const save=()=>{try{localStorage.setItem(CLE,JSON.stringify({v:2,eleves,pays,prefs}))}catch(e){}};
+const wa=(e,t,l)=>{let n=(e.tel||'').replace(/\D/g,'');if(n.length===8)n='228'+n;return `<a target="_blank" rel="noopener" href="https://wa.me/${n}?text=${encodeURIComponent((prefs.ecole||'EduTech')+'\n'+t)}">${l}</a>`};
+const quand=p=>p.date?new Date(p.date).toLocaleDateString('fr-FR'):'date non enregistrée';
+const moy=e=>(e.notes.reduce((s,n)=>s+n.note,0)/e.notes.length).toFixed(2)+'/20';
+function theme(){const d=document.documentElement;d.dataset.color=prefs.color;prefs.theme?d.dataset.theme=prefs.theme:delete d.dataset.theme}
+function render(){
+  save();
+  $('#nb').textContent=eleves.length;
+  $('#total').textContent=fcfa(pays.reduce((s,p)=>s+p.montant,0));
+  $('#due').textContent=eleves.filter(e=>!pays.some(p=>p.id==e.id)).length;
+  const q=$('#q').value.toLowerCase();
+  const paye=e=>pays.filter(p=>p.id==e.id).reduce((t,p)=>t+p.montant,0);
+  const du=e=>+prefs.frais[e.classe]||0;
+  const total=eleves.reduce((t,e)=>t+du(e),0), recu=eleves.reduce((t,e)=>t+Math.min(paye(e),du(e)),0);
+  const pct=total?Math.round(recu*100/total):0;
+  $('#pct').textContent=pct+' %';$('#jauge').style.width=pct+'%';
+  $('#eleves').innerHTML=eleves.filter(e=>e.nom.toLowerCase().includes(q)).map(e=>{
+    const reste=Math.max(du(e)-paye(e),0);
+    const etat=!du(e)?'':!reste?'<span class="tag solde">Soldé</span>':paye(e)?'<span class="tag partiel">Partiel</span>':'<span class="tag impaye">Impayé</span>';
+    const rappel=reste?`<br><small>Reste : ${fcfa(reste)} FCFA</small><br>${wa(e,`Rappel : il reste ${fcfa(reste)} FCFA à payer pour la scolarité de ${e.nom} (${e.classe}).`,'Rappeler sur WhatsApp')}`:'';
+    return `<li><span>${esc(e.nom)}${etat}<br><small>${mat(e)}, ${e.classe}</small>${rappel}</span><span class="fin"><button type="button" class="modif" data-modif="${e.id}">Modifier</button><button type="button" class="suppr" data-eleve="${e.id}">Supprimer</button></span></li>`;
+  }).join('')||'<li>Aucun élève trouvé.</li>';
+  $('#pays').innerHTML=pays.map((p,i)=>{const e=find(p.id);return `<li><span>${esc(e.nom)}<br><small>${p.mode}, ${quand(p)}</small><br>${wa(e,`Reçu : ${e.nom} (${mat(e)}), ${fcfa(p.montant)} FCFA, ${p.mode}, ${quand(p)}.`,'Envoyer le reçu')}</span><span class="fin">${fcfa(p.montant)} FCFA<button type="button" class="suppr" data-pay="${i}">Supprimer</button></span></li>`}).join('')||'<li>Aucun versement.</li>';
+  $('#bull').innerHTML=eleves.map(e=>`<li><span>${esc(e.nom)}<br><small>${e.notes.map(n=>esc(n.mat)+' : '+n.note).join(', ')||'Aucune note'}</small>${e.notes.length?'<br>'+wa(e,`Bulletin de ${e.nom}, ${e.classe}\n`+e.notes.map(n=>n.mat+' : '+n.note+'/20').join('\n')+'\nMoyenne : '+moy(e),'Envoyer le bulletin'):''}</span>${e.notes.length?moy(e):''}</li>`).join('');
+  $$('.who').forEach(s=>{const v=s.value;s.innerHTML=eleves.map(e=>`<option value="${e.id}">${esc(e.nom)}</option>`).join('');if(v)s.value=v});
+}
+function compter(){
+  if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;
+  ['#nb','#total','#due'].forEach(id=>{
+    const el=$(id), fin=+el.textContent.replace(/\D/g,''), debut=performance.now();
+    const pas=t=>{const k=Math.max(0,Math.min((t-debut)/700,1));el.textContent=fcfa(Math.round(fin*k));if(k<1)requestAnimationFrame(pas)};
+    requestAnimationFrame(pas);
+  });
+}
+function show(v){
+  if(v==='Tableau de bord'){render();compter()}
+  $('#hello').textContent='Bonjour'+(prefs.ecole?', '+prefs.ecole:'');
+  const t=new Date();
+  $('#days').innerHTML=[-3,-2,-1,0,1,2,3].map(i=>{const d=new Date(t);d.setDate(t.getDate()+i);return `<span class="${i?'':'on'}">${d.toLocaleDateString('fr-FR',{weekday:'short'})}<br>${d.getDate()}</span>`}).join('');
+  $$('[data-v]').forEach(s=>s.hidden=s.dataset.v!==v);
+  $$('nav button').forEach(b=>b.textContent===v?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));
+}
+$$('[data-v]').forEach(s=>{const b=document.createElement('button');b.textContent=s.dataset.v;b.onclick=()=>show(s.dataset.v);$('nav').append(b)});
+
+const submit=(id,fn)=>$(id).addEventListener('submit',ev=>{ev.preventDefault();const f=ev.target;fn(Object.fromEntries(new FormData(f)),f);render()});
+submit('#fLogin',()=>{$('#login').hidden=true;$('#app').hidden=false;show('Accueil')});
+submit('#fEleve',(d,f)=>{
+  const nom=d.nom.trim();
+  if(!nom){$('#retour').textContent='Saisissez le nom de l’élève.';return}
+  if(eleves.some(e=>e.id!==enCours&&e.nom.toLowerCase()===nom.toLowerCase()&&e.classe===d.classe)){$('#retour').textContent='Cet élève est déjà inscrit dans cette classe.';return}
+  if(enCours){
+    Object.assign(find(enCours),{nom,classe:d.classe,tel:d.tel});
+    finModif();$('#retour').textContent='Modification enregistrée.';return;
+  }
+  const e={id:Math.max(0,...eleves.map(x=>x.id))+1,nom,classe:d.classe,tel:d.tel,notes:[]};
+  eleves.push(e);f.reset();
+  $('#retour').textContent=`${e.nom} est inscrit en ${e.classe}. Matricule : ${mat(e)}`;
+});
+submit('#fPay',(d,f)=>{pays.unshift({id:+d.id,montant:+d.montant,mode:d.mode,date:new Date().toISOString()});f.reset()});
+submit('#fNote',(d,f)=>{find(d.id).notes.push({mat:d.mat,note:+d.note});f.reset()});
+submit('#fIA',(d,f)=>{
+  const m=f.querySelector('textarea').value.match(/inscri\S*\s+(.+?)\s+en\s+(.+?)[\s.!]*$/i);
+  const cl=m&&CLASSES.find(c=>c.toLowerCase()===m[2].toLowerCase());
+  if(!cl){$('#msg').textContent='Instruction non comprise. Écrivez : Inscrire [nom] en [classe], par exemple CE1 ou Tle D.';return}
+  finModif();
+  const form=$('#fEleve');
+  form.nom.value=m[1];
+  form.classe.value=cl;
+  f.reset();show('Élèves');form.querySelector('button').focus();
+});
+$('#q').oninput=render;
+function verre(){
+  const n=prefs.verre??100;
+  document.documentElement.style.setProperty('--force',n/100);
+  $('#verre').value=n;$('#niveau').textContent=n+' %';
+}
+$('#verre').oninput=ev=>{prefs.verre=+ev.target.value;verre();save()};
+verre();
+// Modification d'un élève
+let enCours=null;
+function finModif(){enCours=null;$('#fEleve').reset();$('#valider').textContent='Inscrire l’élève';$('#annuler').hidden=true;$('#retour').textContent=''}
+$('#annuler').onclick=finModif;
+$('main').addEventListener('click',ev=>{
+  const b=ev.target.closest('[data-modif]');if(!b)return;
+  const e=find(b.dataset.modif), f=$('#fEleve');
+  enCours=e.id;f.nom.value=e.nom;f.classe.value=e.classe;f.tel.value=e.tel||'';
+  $('#valider').textContent='Enregistrer la modification';$('#annuler').hidden=false;$('#retour').textContent='';
+  f.scrollIntoView({behavior:'smooth'});f.nom.focus({preventScroll:true});
+});
+// Sauvegarde et restauration
+$('#exporter').onclick=()=>{
+  const lien=document.createElement('a');
+  lien.href=URL.createObjectURL(new Blob([JSON.stringify({v:2,eleves,pays,prefs},null,2)],{type:'application/json'}));
+  lien.download='edutech-'+new Date().toISOString().slice(0,10)+'.json';
+  lien.click();setTimeout(()=>URL.revokeObjectURL(lien.href),1000);
+  $('#etat').textContent='Sauvegarde téléchargée. Gardez une copie hors de cet ordinateur.';
+};
+let lu=null;
+const valide=d=>Array.isArray(d.eleves)&&Array.isArray(d.pays)&&
+  d.eleves.every(e=>Number.isInteger(e.id)&&typeof e.nom==='string'&&CLASSES.includes(e.classe)&&Array.isArray(e.notes)&&e.notes.every(n=>typeof n.mat==='string'&&Number.isFinite(n.note)))&&
+  d.pays.every(p=>Number.isFinite(p.montant)&&['Espèces','TMoney','Flooz'].includes(p.mode)&&d.eleves.some(e=>e.id===p.id));
+$('#fichier').onchange=async ev=>{
+  lu=null;$('#restaurer').hidden=true;
+  const f=ev.target.files[0];if(!f)return;
+  try{const d=JSON.parse(await f.text());if(!valide(d))throw 0;lu=d;$('#restaurer').hidden=false;$('#etat').textContent=`Fichier lu : ${d.eleves.length} élèves, ${d.pays.length} versements.`}
+  catch(e){$('#etat').textContent='Ce fichier n’est pas une sauvegarde EduTech valide.'}
+};
+$('#restaurer').onclick=()=>{
+  finModif();
+  eleves.splice(0,eleves.length,...lu.eleves);pays.splice(0,pays.length,...lu.pays);
+  const r=lu.prefs||{};
+  if(typeof r.ecole==='string')prefs.ecole=r.ecole;
+  for(const c of CLASSES)if(Number.isFinite(r.frais?.[c]))prefs.frais[c]=r.frais[c];
+  $('#ecole').value=prefs.ecole;$$('.frais').forEach(f=>f.value=prefs.frais[f.dataset.c]??'');
+  lu=null;$('#restaurer').hidden=true;$('#fichier').value='';render();
+  $('#etat').textContent='Données restaurées.';
+};
+// Suppression en deux clics
+$('main').addEventListener('click',ev=>{
+  const b=ev.target.closest('.suppr');if(!b)return;
+  if(!b.dataset.sur){b.dataset.sur=1;b.textContent='Confirmer ?';setTimeout(()=>{delete b.dataset.sur;b.textContent='Supprimer'},3000);return}
+  if(b.dataset.pay!==undefined)pays.splice(+b.dataset.pay,1);
+  else{const id=+b.dataset.eleve;eleves.splice(eleves.findIndex(e=>e.id===id),1);for(let i=pays.length-1;i>=0;i--)if(pays[i].id===id)pays.splice(i,1);finModif()}
+  render();
+});
+$$('.frais').forEach(f=>{f.value=prefs.frais[f.dataset.c]??'';f.oninput=()=>{prefs.frais[f.dataset.c]=+f.value;render()}});
+for(const k of ['color','theme','ecole']){$('#'+k).value=prefs[k];$('#'+k).oninput=ev=>{prefs[k]=ev.target.value;theme();save()}}
+if(prefs.accent!==3){prefs.color='origine';prefs.theme='';prefs.accent=3}
+$('#color').value=prefs.color;$('#theme').value=prefs.theme;
+theme();
+const net=()=>$('#net').textContent=(navigator.onLine?'En ligne':'Hors ligne')+'. Démo : données gardées sur cet appareil seulement.';
+addEventListener('online',net);addEventListener('offline',net);net();render();
+</script>
+<style>#impression{display:none}@media print{body{background:#fff!important;color:#000}body>:not(#impression){display:none!important}#impression{display:block;padding:24px}#impression table{width:100%;border-collapse:collapse;margin:16px 0}#impression td,#impression th{border:1px solid #999;padding:6px;text-align:left}}</style>
+<div id="impression"></div>
+<script>
+(()=>{
+const el=h=>{const t=document.createElement('template');t.innerHTML=h.trim();return t.content.firstChild};
+const btn=(attr,txt)=>`<button type="button" class="modif" ${attr}>${txt}</button>`;
+const opts=CLASSES.map(c=>`<option>${c}</option>`).join('');
+const tris='<option value="1">Trimestre 1</option><option value="2">Trimestre 2</option><option value="3">Trimestre 3</option>';
+const an=new Date().getFullYear();
+const sur=(b,txt)=>{if(b.dataset.sur)return true;b.dataset.sur=1;b.textContent='Confirmer ?';setTimeout(()=>{delete b.dataset.sur;b.textContent=txt},3000);return false};
+
+// filtre par classe
+$('#eleves').before(el('<select id="fclasse" aria-label="Filtrer par classe" style="margin-top:8px"></select>'));
+// passage en classe supérieure
+$('[data-v="Élèves"]').append(el(`<details class="box" style="margin-top:16px"><summary>Passage en fin d’année</summary><div style="display:grid;gap:12px;margin-top:12px">
+<label>Classe actuelle<select id="de">${opts}</select></label><label>Classe supérieure<select id="vers">${opts}</select></label>
+<small>Décochez les redoublants. Les notes et versements de l’année sont archivés.</small><div id="liste"></div><button type="button" id="passer">Valider le passage</button></div></details>`));
+// trimestres et coefficients
+const fn=$('#fNote'), valider=fn.querySelector('button');
+valider.before(el(`<select name="tri" aria-label="Trimestre">${tris}</select>`),el('<input name="coef" type="number" min="1" max="10" value="1" required aria-label="Coefficient" placeholder="Coefficient">'));
+fn.elements.mat.setAttribute('list','matieres');
+fn.append(el('<datalist id="matieres">'+['Français','Mathématiques','Anglais','Histoire-Géographie','Sciences physiques','SVT','Philosophie','EPS','Comptabilité'].map(m=>`<option>${m}</option>`).join('')+'</datalist>'));
+$('#bull').before(el(`<select id="ftri" aria-label="Trimestre affiché">${tris}</select>`));
+// tarif par niveau
+for(const [titre,liste] of Object.entries(GROUPES)){
+  const l=el(`<label>Tarif unique : ${titre}<input type="number" min="0"></label>`);
+  l.querySelector('input').onchange=ev=>{if(ev.target.value==='')return;liste.forEach(c=>prefs.frais[c]=+ev.target.value);$$('.frais').forEach(f=>f.value=prefs.frais[f.dataset.c]??'');render()};
+  $('#tarifs').closest('details').before(l);
+}
+
+const notes=(e,t)=>e.notes.filter(n=>(n.tri||1)==t);
+// moyenne par matière, puis pondérée par le coefficient
+const bilan=(e,t)=>{
+  const m={};notes(e,t).forEach(n=>{const x=m[n.mat.trim().toLowerCase()]??={mat:n.mat,s:0,k:0};x.s+=+n.note;x.k++;x.coef=+n.coef||1});
+  const l=Object.values(m), c=l.reduce((a,x)=>a+x.coef,0);
+  return {l,moy:c?(l.reduce((a,x)=>a+x.s/x.k*x.coef,0)/c).toFixed(2)+'/20':''};
+};
+let edit=null;
+function extra(){
+  const f=$('#fclasse'), v=f.value;
+  f.innerHTML=`<option value="">Toutes les classes (${eleves.length})</option>`+CLASSES.map(c=>[c,eleves.filter(e=>e.classe===c).length]).filter(x=>x[1]).map(([c,n])=>`<option value="${c}">${c} (${n})</option>`).join('');
+  f.value=v;if(f.selectedIndex<0)f.value='';
+  $$('#eleves li').forEach(li=>{const b=li.querySelector('[data-modif]');li.hidden=!!(b&&f.value&&find(b.dataset.modif).classe!==f.value)});
+  const t=$('#ftri').value;
+  $('#bull').innerHTML=eleves.map(e=>{const b=bilan(e,t);return `<li><span>${esc(e.nom)} (${e.classe})<br>${e.notes.map((n,i)=>(n.tri||1)==t?`<small>${esc(n.mat)} : ${+n.note} (coef. ${+n.coef||1})</small> ${btn(`data-en="${e.id}:${i}"`,'Modifier')} ${btn(`data-sn="${e.id}:${i}"`,'Supprimer')}<br>`:'').join('')||'<small>Aucune note</small><br>'}${b.moy?wa(e,`Bulletin de ${e.nom}, ${e.classe}, trimestre ${t}\n`+b.l.map(x=>x.mat+' : '+(x.s/x.k).toFixed(2)+'/20').join('\n')+'\nMoyenne : '+b.moy,'Envoyer')+' '+btn(`data-bul="${e.id}"`,'Imprimer / PDF'):''}</span>${b.moy}</li>`}).join('');
+  $$('#pays .fin').forEach((x,i)=>x.append(el(btn(`data-recu="${i}"`,'Imprimer / PDF'))));
+  $('#liste').innerHTML=eleves.filter(e=>e.classe===$('#de').value&&e.promu!==an).map(e=>`<label style="display:flex;gap:8px;align-items:center"><input type="checkbox" value="${e.id}" checked style="width:auto;min-height:0">${esc(e.nom)}</label>`).join('')||'<small>Aucun élève à faire passer.</small>';
+}
+const base=render;
+render=()=>{base();extra()};
+const fini=()=>{edit=null;fn.reset();valider.textContent='Ajouter la note'};
+document.addEventListener('submit',ev=>{
+  if(ev.target!==fn)return;
+  ev.preventDefault();ev.stopImmediatePropagation();
+  const n={mat:fn.elements.mat.value.trim(),note:+fn.elements.note.value,coef:+fn.elements.coef.value,tri:+fn.elements.tri.value}, e=find(fn.elements.id.value);
+  if(!e||!n.mat)return;
+  if(edit)find(edit[0]).notes.splice(edit[1],1);
+  e.notes.push(n);$('#ftri').value=n.tri;fini();render();
+},true);
+
+function imprimer(titre,corps){
+  $('#impression').innerHTML=`<h2>${esc(prefs.ecole||'EduTech')}</h2><h3>${titre}</h3>${corps}<p>Date d’impression : ${new Date().toLocaleDateString('fr-FR')}</p><p style="margin-top:40px">Signature et cachet :</p>`;
+  window.print();
+}
+$('main').addEventListener('click',ev=>{
+  const b=ev.target.closest('button');if(!b)return;
+  const d=b.dataset;
+  if(d.en){const [id,i]=d.en.split(':'), n=find(id).notes[i];edit=[id,+i];fn.elements.id.value=id;fn.elements.mat.value=n.mat;fn.elements.note.value=n.note;fn.elements.coef.value=n.coef||1;fn.elements.tri.value=n.tri||1;valider.textContent='Enregistrer la correction';fn.scrollIntoView({behavior:'smooth'})}
+  else if(d.sn){if(!sur(b,'Supprimer'))return;const [id,i]=d.sn.split(':');find(id).notes.splice(+i,1);fini();render()}
+  else if(d.bul){const e=find(d.bul), t=$('#ftri').value, r=bilan(e,t);imprimer('Bulletin du trimestre '+t,`<p>${esc(e.nom)}, ${e.classe}, matricule ${mat(e)}</p><table><tr><th>Matière</th><th>Moyenne</th><th>Coef.</th></tr>${r.l.map(x=>`<tr><td>${esc(x.mat)}</td><td>${(x.s/x.k).toFixed(2)}</td><td>${x.coef}</td></tr>`).join('')}</table><p><b>Moyenne générale : ${r.moy}</b></p>`)}
+  else if(d.recu){const p=pays[d.recu], e=find(p.id);imprimer('Reçu de versement',`<p>Élève : ${esc(e.nom)}, ${e.classe}, matricule ${mat(e)}</p><p><b>${fcfa(p.montant)} FCFA</b>, ${esc(p.mode)}</p><p>Date du versement : ${quand(p)}</p>`)}
+  else if(b.id==='passer'){
+    const de=$('#de').value, vers=$('#vers').value, boxes=$$('#liste input');
+    if(de===vers||!boxes.length){b.textContent='Choisissez deux classes et des élèves';setTimeout(()=>b.textContent='Valider le passage',2500);return}
+    if(!sur(b,'Valider le passage'))return;
+    boxes.forEach(c=>{const e=find(c.value);
+      (e.archives??=[]).push({annee:an,classe:e.classe,notes:e.notes,pays:pays.filter(p=>p.id===e.id)});
+      for(let i=pays.length-1;i>=0;i--)if(pays[i].id===e.id)pays.splice(i,1);
+      e.notes=[];e.promu=an;if(c.checked)e.classe=vers;
+    });
+    fini();b.textContent='Valider le passage';delete b.dataset.sur;render();
+  }
+});
+$('#fclasse').onchange=$('#ftri').onchange=$('#de').onchange=()=>render();
+$('#de').addEventListener('change',()=>{$('#vers').value=CLASSES[CLASSES.indexOf($('#de').value)+1]||$('#de').value});
+$('#vers').selectedIndex=1;
+$('#q').oninput=render;
+render();
+})();
+</script>
+<script>
+(()=>{
+const bloc=document.createElement('div');
+bloc.innerHTML=`<div class="box" style="display:flex;gap:8px;flex-wrap:wrap">${[['Paiements','Encaisser'],['Notes','Saisir une note']].map(([v,t])=>`<button type="button" class="modif" data-va="${v}">${t}</button>`).join('')}</div>
+<div class="box">Reste à encaisser : <b id="resteTotal"></b></div>
+<div class="box"><b>Derniers versements</b><ul id="derniers"></ul></div>
+<div class="box"><b>Effectifs par niveau</b><ul id="effectifs"></ul></div>`;
+bloc.style.marginTop='16px';
+$('[data-v="Tableau de bord"]').append(bloc);
+bloc.addEventListener('click',ev=>{const v=ev.target.dataset.va;if(v)show(v)});
+const base=render;
+render=()=>{
+  base();
+  const reste=eleves.reduce((t,e)=>t+Math.max((+prefs.frais[e.classe]||0)-pays.filter(p=>p.id===e.id).reduce((s,p)=>s+p.montant,0),0),0);
+  $('#resteTotal').textContent=fcfa(reste)+' FCFA';
+  $('#derniers').innerHTML=pays.slice(0,3).map(p=>`<li><span>${esc(find(p.id).nom)}<br><small>${quand(p)}</small></span>${fcfa(p.montant)} FCFA</li>`).join('')||'<li>Aucun versement.</li>';
+  $('#effectifs').innerHTML=Object.entries(GROUPES).map(([t,l])=>`<li><span>${t}</span>${eleves.filter(e=>l.includes(e.classe)).length}</li>`).join('');
+};
+$('#q').oninput=render;
+render();
+})();
+</script>
+<script>
+(()=>{
+const form=$('#fLogin'), [code,tel,pin]=form.querySelectorAll('input'), bouton=form.querySelector('button'), info=form.querySelector('small');
+const lire=()=>{try{return JSON.parse(localStorage.getItem('edutogo-comptes'))||{}}catch(e){return {}}};
+const hex=b=>[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('');
+const empreinte=async(p,sel)=>{
+  const k=await crypto.subtle.importKey('raw',new TextEncoder().encode(p),'PBKDF2',false,['deriveBits']);
+  return hex(await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt:new TextEncoder().encode(sel),iterations:150000},k,256));
+};
+const nom=document.createElement('input');nom.placeholder='Nom de l’établissement';nom.setAttribute('aria-label',nom.placeholder);nom.hidden=true;
+form.prepend(nom);
+const bascule=document.createElement('button');bascule.type='button';bascule.className='modif';
+form.append(bascule);
+let creation=!Object.keys(lire()).length;
+function mode(){
+  nom.hidden=!creation;nom.required=creation;
+  bouton.textContent=creation?'Créer le compte':'Se connecter';
+  bascule.textContent=creation?'J’ai déjà un compte':'Créer un compte établissement';
+  info.textContent=creation?'Choisissez un PIN de 4 à 6 chiffres et notez-le : il ne peut pas être récupéré.':'Le compte est enregistré sur cet appareil seulement.';
+}
+bascule.onclick=()=>{creation=!creation;mode()};
+mode();
+
+document.addEventListener('submit',async ev=>{
+  if(ev.target!==form)return;
+  ev.preventDefault();ev.stopImmediatePropagation();
+  const c=code.value.trim().toUpperCase(), t=tel.value.replace(/\D/g,'').slice(-8), p=pin.value, comptes=lire();
+  try{
+    if(creation){
+      if(!c||!nom.value.trim()||t.length!==8||!/^\d{4,6}$/.test(p)){info.textContent='Vérifiez le nom, le code, le numéro (8 chiffres) et le PIN (4 à 6 chiffres).';return}
+      if(comptes[c]){info.textContent='Ce code établissement existe déjà.';return}
+      const sel=hex(crypto.getRandomValues(new Uint8Array(16)));
+      const hash=await empreinte(p,sel);
+      // le premier compte reprend les données déjà saisies
+      const ancien=!Object.keys(comptes).length&&localStorage.getItem('edutogo');
+      const d=ancien?JSON.parse(ancien):{v:2,eleves:[],pays:[],prefs:{color:'origine',theme:'',accent:3}};
+      d.prefs={...d.prefs,ecole:nom.value.trim()};
+      localStorage.setItem('edutogo:'+c,JSON.stringify(d));
+      comptes[c]={tel:t,sel,hash};
+      localStorage.setItem('edutogo-comptes',JSON.stringify(comptes));
+    }else{
+      const k=comptes[c];
+      if(!k||k.tel!==t||await empreinte(p,k.sel)!==k.hash){info.textContent='Code, numéro ou PIN incorrect.';pin.value='';return}
+    }
+    sessionStorage.setItem('edutogo-session',c);
+    location.reload();
+  }catch(e){info.textContent='Connexion impossible. Ouvrez la page avec Go Live et autorisez le stockage.'}
+},true);
+
+if(SESSION){
+  $('#login').hidden=true;$('#app').hidden=false;show('Accueil');
+  const sortie=document.createElement('button');sortie.type='button';sortie.textContent='Se déconnecter';
+  sortie.onclick=()=>{sessionStorage.removeItem('edutogo-session');location.reload()};
+  const boite=document.createElement('div');boite.className='box';boite.style.maxWidth='420px';
+  const titre=document.createElement('p');titre.textContent='Compte établissement : '+SESSION;titre.style.marginBottom='12px';
+  boite.append(titre,sortie);$('[data-v="Réglages"]').append(boite);
+}
+})();
+</script>
+<script>
+// Onglet Assistant masqué (effacer ces lignes pour le réafficher)
+$$('nav button').forEach(b=>{if(b.textContent==='Assistant')b.hidden=true});
+</script>
+<style>
+#net{display:none}
+input[type=file]{background:none;border:1px dashed var(--line);box-shadow:none;padding:6px;height:auto;cursor:pointer;color:var(--mut)}
+[data-theme=light] input[type=file]{background:none}
+input[type=file]:hover{transform:none}
+input[type=file]::file-selector-button{font:inherit;color:var(--ink);background:none;border:1px solid var(--line);border-radius:8px;padding:7px 12px;margin-right:10px;cursor:pointer}
+input[type=range]{background:none;border:0;box-shadow:none;padding:0;accent-color:var(--rouge)}
+#tarifs2{display:grid;gap:8px}#tarifs2 details{border:1px solid var(--line);border-radius:12px;padding:12px}#tarifs2 summary{cursor:pointer;font-weight:600}#tarifs2 details>div{display:grid;gap:10px;margin-top:10px}
+#politique{width:min(640px,92vw);max-height:85vh;overflow:auto;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:18px;padding:24px;margin:auto}
+#politique::backdrop{background:#000a}#politique h3{font-size:1rem;margin:16px 0 4px}
+.lien{width:auto;min-height:0;padding:4px 8px}
+</style>
+<dialog id="politique" aria-labelledby="pt">
+<h2 id="pt">Politique de confidentialité</h2>
+<h3>Qui est responsable ?</h3><p>L’établissement qui utilise EduTech décide des données saisies et en est responsable. EduTech est édité par RaimixTech.</p>
+<h3>Données enregistrées</h3><p>Nom et classe des élèves, téléphone des parents, notes, versements, nom de l’établissement et identifiants du compte.</p>
+<h3>Utilisation</h3><p>Uniquement pour la gestion scolaire : inscriptions, scolarité, bulletins, reçus et messages aux parents. Aucune vente ni publicité.</p>
+<h3>Conservation et partage</h3><p>Dans cette version, les données restent dans le navigateur de cet appareil. Quand vous envoyez un message par WhatsApp, son contenu et le numéro passent par ce service. Les sauvegardes téléchargées sont sous votre responsabilité.</p>
+<h3>Sécurité</h3><p>Le PIN limite l’accès dans l’application, mais ne chiffre pas les données. N’utilisez qu’un appareil de confiance et déconnectez-vous après usage.</p>
+<h3>Enfants</h3><p>Les données concernent des mineurs : l’établissement informe les parents ou tuteurs et recueille leur accord lorsque la loi l’exige.</p>
+<h3>Vos droits</h3><p>Les parents peuvent demander à consulter, corriger ou faire supprimer les données, ou s’opposer à leur traitement, en s’adressant à l’établissement. Cadre : loi togolaise n° 2019-014 sur la protection des données à caractère personnel. Autorité de contrôle : IPDCP.</p>
+<h3>Contact</h3><p>RaimixTech : <a href="mailto:rndegbe@gmail.com">rndegbe@gmail.com</a>, <a href="tel:+22896057747">+228 96 05 77 47</a>, <a href="tel:+22871391297">+228 71 39 12 97</a></p>
+<form method="dialog" style="margin-top:16px"><button>Fermer</button></form>
+</dialog>
+<script>
+(()=>{
+$$('footer').forEach(f=>{const b=document.createElement('button');b.type='button';b.className='modif lien';b.textContent='Politique de confidentialité';b.onclick=()=>$('#politique').showModal();f.append(document.createElement('br'),b)});
+const ancien=$('#tarifs').closest('details'), zone=document.createElement('div');zone.id='tarifs2';
+const titre=document.createElement('b');titre.textContent='Scolarité par niveau (FCFA)';zone.append(titre);
+for(const [niveau,liste] of Object.entries(GROUPES)){
+  const d=document.createElement('details'), s=document.createElement('summary'), c=document.createElement('div');
+  s.textContent=niveau;
+  const unique=$$('label').find(l=>l.textContent.trim()==='Tarif unique : '+niveau);
+  unique.firstChild.textContent='Même tarif pour tout le niveau';
+  c.append(unique,...liste.map(x=>$$('.frais').find(i=>i.dataset.c===x).parentElement));
+  d.append(s,c);zone.append(d);
+}
+ancien.replaceWith(zone);
+})();
+</script>
+</body>
+</html>
