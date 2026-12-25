@@ -604,7 +604,7 @@ input[type=range]{background:none;border:0;box-shadow:none;padding:0;accent-colo
 <h3>Sécurité</h3><p>Le PIN limite l’accès dans l’application, mais ne chiffre pas les données. N’utilisez qu’un appareil de confiance et déconnectez-vous après usage.</p>
 <h3>Enfants</h3><p>Les données concernent des mineurs : l’établissement informe les parents ou tuteurs et recueille leur accord lorsque la loi l’exige.</p>
 <h3>Vos droits</h3><p>Les parents peuvent demander à consulter, corriger ou faire supprimer les données, ou s’opposer à leur traitement, en s’adressant à l’établissement. Cadre : loi togolaise n° 2019-014 sur la protection des données à caractère personnel. Autorité de contrôle : IPDCP.</p>
-<h3>Contact</h3><p>RaimixTech : <a href="mailto:rndegbe@gmail.com">rndegbe@gmail.com</a>, <a href="tel:+22896057747">+228 96 05 77 47</a>, <a href="tel:+22871391297">+228 71 39 12 97</a></p>
+<h3>Contact</h3><p>RaimixTech : <a href="mailto:rndegbe@gmail.com">rndegbe@gmail.com</a>, <a href="https://wa.me/22896057747?s=p">+228 96 05 77 47</a>, <a href="https://wa.me/22871391297?s=p">+228 71 39 12 97</a></p>
 <form method="dialog" style="margin-top:16px"><button>Fermer</button></form>
 </dialog>
 <script>
@@ -831,6 +831,198 @@ const dash=$('[data-v="Tableau de bord"]');
 if(dash){const chart=addBox(dash,'Évolution des encaissements',`<p class="et-muted">Montants enregistrés par mois sur les 6 derniers mois.</p><canvas class="et-chart" id="etRevenueChart" aria-label="Graphique des recettes mensuelles"></canvas>`);const canvas=chart.querySelector('canvas'),ctx=canvas.getContext('2d');const drawChart=()=>{const w=Math.max(280,canvas.clientWidth),h=220,dpr=window.devicePixelRatio||1;canvas.width=w*dpr;canvas.height=h*dpr;ctx.scale(dpr,dpr);ctx.clearRect(0,0,w,h);const now=new Date(),months=[];for(let i=5;i>=0;i--){const d=new Date(now.getFullYear(),now.getMonth()-i,1);months.push({label:d.toLocaleDateString('fr-FR',{month:'short'}),value:pays.filter(p=>{if(!p.date)return false;const x=new Date(p.date);return x.getFullYear()===d.getFullYear()&&x.getMonth()===d.getMonth()}).reduce((s,p)=>s+(+p.montant||0),0)})}const max=Math.max(1,...months.map(x=>x.value)),left=8,right=8,top=20,bottom=32,plot=h-top-bottom,bw=(w-left-right)/months.length*.52;ctx.font='11px system-ui';ctx.textAlign='center';months.forEach((m,i)=>{const x=left+(i+.5)*(w-left-right)/months.length,bh=m.value/max*(plot-22);ctx.fillStyle=getComputedStyle(document.documentElement).getPropertyValue('--pri').trim()||'#a5dcff';ctx.globalAlpha=.85;ctx.fillRect(x-bw/2,top+plot-bh,bw,bh);ctx.globalAlpha=1;ctx.fillStyle=getComputedStyle(document.documentElement).getPropertyValue('--mut').trim()||'#98a2b0';ctx.fillText(m.label,x,h-10);if(m.value)ctx.fillText(fmt(m.value),x,Math.max(12,top+plot-bh-6))})};drawChart();addEventListener('resize',drawChart);}
 // Alertes utiles, calculées localement.
 if(dash){const box=addBox(dash,'Points à surveiller',`<div id="etAlerts" class="et-notice" role="status"></div>`);const update=()=>{const unpaid=eleves.filter(e=>{const paid=pays.filter(p=>p.id==e.id).reduce((s,p)=>s+(+p.montant||0),0);return (+prefs.frais[e.classe]||0)>paid});const missing=eleves.filter(e=>!(e.notes||[]).length);box.querySelector('#etAlerts').innerHTML=`<b>${unpaid.length}</b> élève(s) avec un solde à payer.<br><b>${missing.length}</b> élève(s) sans note enregistrée.`};update();new MutationObserver(update).observe($('#eleves'),{childList:true,subtree:true});new MutationObserver(update).observe($('#pays'),{childList:true,subtree:true})}
+})();
+</script>
+
+
+
+<!-- Optimisation Mobile Compact UI : palette et identité visuelle conservées -->
+<style>
+@media screen and (max-width:699px){
+  /* Tableau de bord : afficher les indicateurs côte à côte */
+  [data-v="Tableau de bord"] .stats{
+    grid-template-columns:repeat(2,minmax(0,1fr)) !important;
+    gap:10px !important; margin:12px 0 !important;
+  }
+  [data-v="Tableau de bord"] .stats .box,
+  [data-v="Tableau de bord"] .stats .box:last-child{
+    grid-column:auto !important; padding:12px !important; min-height:88px;
+    display:flex; flex-direction:column; justify-content:space-between;
+  }
+  [data-v="Tableau de bord"] .stats b{font-size:clamp(1.25rem,6vw,1.7rem);margin-top:5px}
+  [data-v="Tableau de bord"] .hero{padding:15px 16px !important;margin:0 0 10px !important}
+  [data-v="Tableau de bord"] .hero h2{font-size:1.25rem;margin:0 0 6px}
+  [data-v="Tableau de bord"] #days{margin:6px 0}
+  [data-v="Tableau de bord"] > div:not(.hero):not(.stats){
+    display:block !important; margin:10px 0 !important;
+  }
+  [data-v="Tableau de bord"] > .box,
+  [data-v="Tableau de bord"] > div:not(.hero):not(.stats) > .box{
+    padding:12px 14px !important; margin:10px 0 !important;
+  }
+  [data-v="Tableau de bord"] .et-chart{height:155px;margin-top:8px}
+  [data-v="Tableau de bord"] .et-muted{font-size:.82rem;margin:5px 0}
+  [data-v="Tableau de bord"] .et-mobile-toggle{
+    display:flex;align-items:center;justify-content:space-between;gap:10px;
+    width:100%;padding:0;margin:0;background:transparent;border:0;
+    color:var(--ink);font:inherit;text-align:left;box-shadow:none;
+  }
+  [data-v="Tableau de bord"] .et-mobile-toggle:hover{transform:none;background:transparent;color:var(--ink)}
+  [data-v="Tableau de bord"] .et-mobile-toggle .et-chevron{font-size:1.15rem;transition:transform .2s}
+  [data-v="Tableau de bord"] .et-collapsed .et-mobile-content{display:none}
+  [data-v="Tableau de bord"] .et-collapsed .et-chevron{transform:rotate(-90deg)}
+  /* Les autres pages gardent leur présentation aérée */
+}
+@media screen and (max-width:350px){
+  [data-v="Tableau de bord"] .stats{grid-template-columns:repeat(2,minmax(0,1fr)) !important}
+  [data-v="Tableau de bord"] .stats b{font-size:1.2rem}
+}
+</style>
+<script>
+(()=>{
+ const dash=document.querySelector('[data-v="Tableau de bord"]');
+ if(!dash || window.matchMedia('(min-width:700px)').matches) return;
+ // Les blocs secondaires deviennent repliables pour raccourcir le tableau de bord.
+ const boxes=[...dash.querySelectorAll(':scope > .box, :scope > div:not(.hero):not(.stats) > .box')];
+ boxes.forEach((box,index)=>{
+   if(box.dataset.mobileCompact==='1') return;
+   const heading=box.querySelector(':scope > b');
+   const title=heading?.textContent?.trim() || (box.textContent.includes('Scolarité encaissée')?'Progression de la scolarité':'Détails');
+   const content=document.createElement('div');content.className='et-mobile-content';
+   const children=[...box.childNodes].filter(n=>n!==heading);
+   children.forEach(n=>content.appendChild(n));
+   const toggle=document.createElement('button');toggle.type='button';toggle.className='et-mobile-toggle';
+   toggle.setAttribute('aria-expanded','false');
+   toggle.innerHTML='<span>'+title.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))+'</span><span class="et-chevron" aria-hidden="true">⌄</span>';
+   if(heading) heading.remove();
+   box.insertBefore(toggle,box.firstChild);box.appendChild(content);box.classList.add('et-collapsed');box.dataset.mobileCompact='1';
+   toggle.addEventListener('click',()=>{const closed=box.classList.toggle('et-collapsed');toggle.setAttribute('aria-expanded',String(!closed));});
+   // Le graphique reste replié au départ ; la progression reste visible.
+   if(title.toLowerCase().includes('scolarité')){box.classList.remove('et-collapsed');toggle.setAttribute('aria-expanded','true');}
+ });
+})();
+</script>
+
+
+
+<!-- Accueil Premium EduTech : même palette, présentation plus vivante -->
+<style>
+[data-v="Accueil"]{--home-gap:16px}
+[data-v="Accueil"] .home-top{position:relative;overflow:hidden;padding:clamp(22px,4vw,34px);margin:0 0 var(--home-gap);isolation:isolate}
+[data-v="Accueil"] .home-top:before,[data-v="Accueil"] .home-top:after{content:"";position:absolute;border-radius:50%;pointer-events:none;z-index:-1;filter:blur(2px)}
+[data-v="Accueil"] .home-top:before{width:230px;height:230px;right:-65px;top:-115px;background:radial-gradient(circle,var(--pri),transparent 68%);opacity:.22}
+[data-v="Accueil"] .home-top:after{width:190px;height:190px;right:24%;bottom:-145px;background:radial-gradient(circle,var(--rouge),transparent 70%);opacity:.16}
+[data-v="Accueil"] .home-eyebrow{display:inline-flex;align-items:center;gap:8px;padding:6px 11px;border:1px solid var(--line);border-radius:99px;font-size:.78rem;color:var(--mut);margin-bottom:13px}
+[data-v="Accueil"] .home-dot{width:7px;height:7px;border-radius:50%;background:#55d69a;box-shadow:0 0 12px #55d69a}
+[data-v="Accueil"] .home-top h2{font-size:clamp(1.65rem,4vw,2.5rem);max-width:650px;line-height:1.12;margin:0 0 10px;letter-spacing:-.04em}
+[data-v="Accueil"] .home-top p{max-width:610px;color:var(--mut);line-height:1.6;margin:0}
+[data-v="Accueil"] .home-top .home-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}
+[data-v="Accueil"] .home-top .home-actions button{width:auto;margin:0;padding:11px 17px}
+[data-v="Accueil"] .home-top .home-secondary{background:transparent;border:1px solid var(--line);color:var(--ink)}
+[data-v="Accueil"] .home-date{font-size:.86rem;color:var(--mut);margin-top:16px}
+[data-v="Accueil"] .home-kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:0 0 var(--home-gap)}
+[data-v="Accueil"] .home-kpi{padding:15px 17px;min-width:0;transition:transform .2s,border-color .2s}
+[data-v="Accueil"] .home-kpi:hover{transform:translateY(-3px);border-color:var(--pri)}
+[data-v="Accueil"] .home-kpi span{display:block;color:var(--mut);font-size:.84rem}
+[data-v="Accueil"] .home-kpi strong{display:block;font-size:clamp(1.35rem,3vw,1.9rem);margin-top:5px;overflow-wrap:anywhere}
+[data-v="Accueil"] .home-section-title{display:flex;align-items:end;justify-content:space-between;gap:12px;margin:22px 2px 11px}
+[data-v="Accueil"] .home-section-title h3{font-size:1.08rem;margin:0}
+[data-v="Accueil"] .home-section-title small{color:var(--mut)}
+[data-v="Accueil"] .home-shortcuts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+[data-v="Accueil"] .home-shortcut{display:flex;align-items:center;gap:12px;text-align:left;padding:14px;min-height:76px;border:1px solid var(--line);border-radius:17px;background:var(--verre);color:var(--ink);box-shadow:inset 0 1px 0 #ffffff18;cursor:pointer;transition:transform .2s,border-color .2s}
+[data-v="Accueil"] .home-shortcut:hover{transform:translateY(-3px);border-color:var(--pri)}
+[data-v="Accueil"] .home-shortcut .home-icon{width:40px;height:40px;flex:0 0 40px;display:grid;place-items:center;border-radius:13px;background:color-mix(in srgb,var(--pri) 18%,transparent);font-size:1.25rem}
+[data-v="Accueil"] .home-shortcut b{display:block;font-size:.9rem}
+[data-v="Accueil"] .home-shortcut small{display:block;color:var(--mut);font-size:.75rem;margin-top:3px}
+[data-v="Accueil"] .home-lower{display:grid;grid-template-columns:1.15fr .85fr;gap:12px;margin-top:14px}
+[data-v="Accueil"] .home-panel{padding:17px;min-width:0}
+[data-v="Accueil"] .home-panel h3{font-size:1rem;margin:0 0 12px}
+[data-v="Accueil"] .home-activity{list-style:none;padding:0;margin:0}
+[data-v="Accueil"] .home-activity li{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 0;border-top:1px solid var(--line);font-size:.88rem}
+[data-v="Accueil"] .home-activity li:first-child{border-top:0}
+[data-v="Accueil"] .home-activity small{display:block;color:var(--mut);margin-top:3px}
+[data-v="Accueil"] .home-activity b{white-space:nowrap}
+[data-v="Accueil"] .home-empty{color:var(--mut);font-size:.88rem;line-height:1.5}
+[data-v="Accueil"] .home-features{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin:0;padding:0;list-style:none}
+[data-v="Accueil"] .home-features li{padding:10px;border:1px solid var(--line);border-radius:12px;font-size:.84rem}
+[data-v="Accueil"] .home-footnote{margin-top:14px;color:var(--mut);font-size:.8rem}
+@keyframes homeRise{from{opacity:0;transform:translateY(9px)}to{opacity:1;transform:translateY(0)}}
+[data-v="Accueil"] .home-animate{animation:homeRise .45s ease both}
+[data-v="Accueil"] .home-animate:nth-child(2){animation-delay:.05s}[data-v="Accueil"] .home-animate:nth-child(3){animation-delay:.1s}[data-v="Accueil"] .home-animate:nth-child(4){animation-delay:.15s}
+@media(max-width:760px){[data-v="Accueil"] .home-shortcuts{grid-template-columns:repeat(2,minmax(0,1fr))}[data-v="Accueil"] .home-lower{grid-template-columns:1fr}}
+@media(max-width:430px){[data-v="Accueil"]{--home-gap:11px}[data-v="Accueil"] .home-top{padding:19px 17px}[data-v="Accueil"] .home-top .home-actions{display:grid;grid-template-columns:1fr 1fr}[data-v="Accueil"] .home-top .home-actions button{width:100%;padding:10px 8px;font-size:.82rem}[data-v="Accueil"] .home-kpis{gap:8px}[data-v="Accueil"] .home-kpi{padding:11px 10px}[data-v="Accueil"] .home-kpi span{font-size:.72rem}[data-v="Accueil"] .home-kpi strong{font-size:1.18rem}[data-v="Accueil"] .home-shortcuts{gap:8px}[data-v="Accueil"] .home-shortcut{padding:10px;gap:8px;min-height:68px}[data-v="Accueil"] .home-shortcut .home-icon{width:34px;height:34px;flex-basis:34px;font-size:1.05rem}[data-v="Accueil"] .home-shortcut b{font-size:.82rem}[data-v="Accueil"] .home-shortcut small{font-size:.68rem}}
+@media(prefers-reduced-motion:reduce){[data-v="Accueil"] .home-animate{animation:none}[data-v="Accueil"] .home-kpi,[data-v="Accueil"] .home-shortcut{transition:none}}
+</style>
+<script>
+(()=>{
+ const section=document.querySelector('[data-v="Accueil"]');
+ if(!section)return;
+ const money=n=>(+n||0).toLocaleString('fr-FR')+' FCFA';
+ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ const now=new Date();
+ const date=now.toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+ const paid=pays.reduce((sum,p)=>sum+(+p.montant||0),0);
+ const unpaid=eleves.filter(e=>{const amount=pays.filter(p=>p.id==e.id).reduce((s,p)=>s+(+p.montant||0),0);return amount<(+prefs.frais[e.classe]||0)}).length;
+ const recent=[...pays].slice(-4).reverse();
+ section.innerHTML=`
+  <div class="hero home-top home-animate">
+   <div class="home-eyebrow"><i class="home-dot"></i> Votre espace de gestion scolaire</div>
+   <h2>Bienvenue sur EduTech 👋</h2>
+   <p>Tout votre établissement en un seul endroit. Suivez les élèves, les paiements et les résultats avec une interface simple et claire.</p>
+   <div class="home-actions"><button type="button" onclick="show('Tableau de bord')">Voir le tableau de bord</button><button type="button" class="home-secondary" onclick="show('Élèves')">+ Ajouter un élève</button></div>
+   <div class="home-date">${esc(date)}</div>
+  </div>
+  <div class="home-kpis">
+   <div class="box home-kpi home-animate"><span>Élèves inscrits</span><strong>${eleves.length}</strong></div>
+   <div class="box home-kpi home-animate"><span>Total encaissé</span><strong>${money(paid)}</strong></div>
+   <div class="box home-kpi home-animate"><span>Soldes à suivre</span><strong>${unpaid}</strong></div>
+  </div>
+  <div class="home-section-title"><h3>Accès rapide</h3><small>Les actions essentielles</small></div>
+  <div class="home-shortcuts">
+   <button class="home-shortcut home-animate" type="button" onclick="show('Élèves')"><span class="home-icon">👨‍🎓</span><span><b>Élèves</b><small>Inscriptions et fiches</small></span></button>
+   <button class="home-shortcut home-animate" type="button" onclick="show('Paiements')"><span class="home-icon">💳</span><span><b>Paiements</b><small>Versements et reçus</small></span></button>
+   <button class="home-shortcut home-animate" type="button" onclick="show('Notes')"><span class="home-icon">📚</span><span><b>Notes</b><small>Résultats et bulletins</small></span></button>
+   <button class="home-shortcut home-animate" type="button" onclick="show('Réglages')"><span class="home-icon">⚙️</span><span><b>Réglages</b><small>Personnaliser EduTech</small></span></button>
+  </div>
+  <div class="home-lower">
+   <div class="box home-panel"><h3>Activité récente</h3>${recent.length?`<ul class="home-activity">${recent.map(p=>{const e=eleves.find(x=>x.id==p.id);return `<li><span>${esc(e?.nom||'Élève')}<small>${esc(p.mode||'Paiement')}${p.date?' · '+esc(new Date(p.date).toLocaleDateString('fr-FR')):''}</small></span><b>${money(p.montant)}</b></li>`}).join('')}</ul>`:'<p class="home-empty">Les derniers paiements apparaîtront ici dès leur enregistrement.</p>'}<div class="home-footnote"><button type="button" class="home-secondary" onclick="show('Paiements')">Consulter les paiements</button></div></div>
+   <div class="box home-panel"><h3>EduTech en bref</h3><ul class="home-features"><li>✓ Suivi des inscriptions</li><li>✓ Gestion des paiements</li><li>✓ Notes et bulletins</li><li>✓ Rapports et statistiques</li></ul><p class="home-footnote">Une gestion scolaire plus simple, sur téléphone comme sur ordinateur.</p></div>
+  </div>`;
+})();
+</script>
+
+
+<!-- Correctif : remettre chaque nouvel onglet et la politique de confidentialité en haut -->
+<script>
+(()=>{
+  // La navigation conserve désormais une position de départ cohérente.
+  if (typeof show === 'function' && !window.__edutechScrollFix) {
+    const ancienneNavigation = show;
+    show = function(v) {
+      ancienneNavigation(v);
+      requestAnimationFrame(() => window.scrollTo({top: 0, left: 0, behavior: 'instant'}));
+    };
+    window.__edutechScrollFix = true;
+  }
+
+  // La fenêtre de confidentialité s'ouvre toujours au début de son contenu.
+  const politique = document.getElementById('politique');
+  if (politique) {
+    politique.addEventListener('click', (event) => {
+      if (event.target.closest('form[method="dialog"] button')) return;
+    });
+    document.querySelectorAll('footer button').forEach(b => {
+      if (b.textContent.trim() === 'Politique de confidentialité') {
+        b.addEventListener('click', () => {
+          politique.scrollTop = 0;
+          requestAnimationFrame(() => {
+            politique.scrollTop = 0;
+            window.scrollTo({top: 0, left: 0, behavior: 'instant'});
+          });
+        });
+      }
+    });
+  }
 })();
 </script>
 
