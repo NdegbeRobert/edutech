@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>EduTech</title>
+<title>DigiSchool</title>
 <style>
 :root{--bg:#050608;--ink:#f4f6f8;--mut:#98a2b0;--line:#ffffff17;--pri:#a5dcff;--rouge:#e5324b;--verre:linear-gradient(160deg,#ffffff14,#ffffff06);color-scheme:dark}
 *{box-sizing:border-box;margin:0}
@@ -127,7 +127,7 @@ footer{text-align:center;color:var(--mut);font-size:.8rem;padding:24px 0 8px}
 </head>
 <body>
 <section id="login">
-  <h1>EduTech</h1>
+  <h1>DigiSchool</h1>
   <form id="fLogin">
     <input required placeholder="Code établissement" aria-label="Code établissement">
     <input required type="tel" placeholder="Numéro de téléphone" aria-label="Numéro de téléphone">
@@ -135,7 +135,7 @@ footer{text-align:center;color:var(--mut);font-size:.8rem;padding:24px 0 8px}
     <button>Se connecter</button>
     <small>Démonstration : toute saisie est acceptée.</small>
   </form>
-  <footer>© 2026 RaimixTech. EduTech, gestion scolaire.</footer>
+  <footer>© 2026 RaimixTech. DigiSchool, gestion scolaire.</footer>
 </section>
 
 <div id="app" hidden>
@@ -144,8 +144,8 @@ footer{text-align:center;color:var(--mut);font-size:.8rem;padding:24px 0 8px}
   <p id="net"></p>
 
   <section data-v="Accueil">
-    <h1>Bienvenue sur EduTech</h1>
-    <div class="hero"><h2>L’école, plus simple à gérer</h2>EduTech aide les établissements du Togo à suivre les élèves, la scolarité et les résultats au même endroit.<br><button type="button" onclick="show('Tableau de bord')">Ouvrir le tableau de bord</button></div>
+    <h1>Bienvenue sur DigiSchool</h1>
+    <div class="hero"><h2>L’école, plus simple à gérer</h2>DigiSchool aide les établissements du Togo à suivre les élèves, la scolarité et les résultats au même endroit.<br><button type="button" onclick="show('Tableau de bord')">Ouvrir le tableau de bord</button></div>
     <div class="box"><b>Ce que vous pouvez faire</b><ul>
       <li>Inscrire les élèves, du CI à la terminale</li>
       <li>Suivre les versements et les restes à payer</li>
@@ -220,7 +220,6 @@ footer{text-align:center;color:var(--mut);font-size:.8rem;padding:24px 0 8px}
       <label>Couleur<select id="color"><option value="origine">Origine (rouge et bleu)</option><option value="vert">Vert</option><option value="bleu">Bleu</option><option value="violet">Violet</option><option value="terre">Terre cuite</option></select></label>
       <label>Thème<select id="theme"><option value="">Sombre (par défaut)</option><option value="light">Clair</option></select></label>
       <label><span>Effet de verre : <b id="niveau"></b></span><input id="verre" type="range" min="0" max="100" step="10"></label>
-      <label>Nom de l’école<input id="ecole" placeholder="Nom de votre établissement"></label>
       <details><summary>Scolarité par classe (FCFA)</summary><div id="tarifs" style="display:grid;gap:12px;margin-top:12px"></div></details>
     </div>
     <div class="box" style="display:grid;gap:12px;max-width:420px">
@@ -240,7 +239,7 @@ footer{text-align:center;color:var(--mut);font-size:.8rem;padding:24px 0 8px}
       <small id="msg">Rien n’est enregistré sans votre confirmation. Cette démo comprend seulement l’inscription.</small>
     </form>
   </section>
-  <footer>© 2026 RaimixTech. EduTech, gestion scolaire.</footer>
+  <footer>© 2026 RaimixTech. DigiSchool, gestion scolaire.</footer>
 </main>
 </div>
 
@@ -250,7 +249,6 @@ const esc=t=>String(t).replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
 const fcfa=n=>n.toLocaleString('fr-FR');
 const lycee=(niveaux,series)=>niveaux.flatMap(n=>series.map(x=>n+' '+x));
 const GROUPES={
-  'Primaire':['CI','CP1','CP2','CE1','CE2','CM1','CM2'],
   'Collège':['6e','5e','4e','3e'],
   'Lycée général':['2nde A4','2nde S',...lycee(['1ère','Tle'],['A4','C4','D'])],
   'Lycée technique':lycee(['2nde','1ère','Tle'],['G1','G2','G3','F1','F2','F3','F4','E','Ti'])
@@ -266,8 +264,9 @@ CLASSES.forEach(c=>{
   i.type='number';i.min=0;i.className='frais';i.dataset.c=c;
   l.append(c,i);$('#tarifs').append(l);
 });
-const eleves=[{id:1,nom:'Ama Koffi',classe:'CM2',notes:[]},{id:2,nom:'Kodjo Mensah',classe:'6e',notes:[]}];
-const pays=[{id:1,montant:25000,mode:'TMoney'}];
+// Chaque établissement commence avec une base entièrement vide.
+const eleves=[];
+const pays=[];
 const find=id=>eleves.find(e=>e.id==id);
 // Normalisation des anciennes données : chaque élève doit avoir une liste de notes.
 eleves.forEach(e=>{if(!Array.isArray(e.notes))e.notes=[]});
@@ -278,7 +277,7 @@ const CLE=SESSION?'edutogo:'+SESSION:'edutogo';
 let prefs={accent:2,color:'bleu',theme:'',ecole:'',frais:{CP1:40000,CM2:50000,'6e':70000,'3e':90000}};
 try{const d=JSON.parse(localStorage.getItem(CLE));if(d){eleves.splice(0,eleves.length,...d.eleves);pays.splice(0,pays.length,...d.pays);Object.assign(prefs,d.prefs,d.v?{}:{color:'bleu'})}}catch(e){}
 const save=()=>{try{localStorage.setItem(CLE,JSON.stringify({v:2,eleves,pays,prefs}))}catch(e){}};
-const wa=(e,t,l)=>{let n=(e.tel||'').replace(/\D/g,'');if(n.length===8)n='228'+n;return `<a target="_blank" rel="noopener" href="https://wa.me/${n}?text=${encodeURIComponent((prefs.ecole||'EduTech')+'\n'+t)}">${l}</a>`};
+const wa=(e,t,l)=>{let n=(e.tel||'').replace(/\D/g,'');if(n.length===8)n='228'+n;return `<a target="_blank" rel="noopener" href="https://wa.me/${n}?text=${encodeURIComponent((prefs.ecole||'DigiSchool')+'\n'+t)}">${l}</a>`};
 const quand=p=>p.date?new Date(p.date).toLocaleDateString('fr-FR'):'date non enregistrée';
 const moy=e=>(e.notes.reduce((s,n)=>s+n.note,0)/e.notes.length).toFixed(2)+'/20';
 function theme(){const d=document.documentElement;d.dataset.color=prefs.color;prefs.theme?d.dataset.theme=prefs.theme:delete d.dataset.theme}
@@ -313,9 +312,9 @@ function compter(){
 }
 function show(v){
   if(v==='Tableau de bord'){
-    try{render();compter()}catch(err){console.error('EduTech - erreur de rendu du tableau de bord :',err);}
+    try{render();compter()}catch(err){console.error('DigiSchool - erreur de rendu du tableau de bord :',err);}
   }
-  $('#hello').textContent='Bonjour'+(prefs.ecole?', '+prefs.ecole:'');
+  $('#hello').textContent='Tableau de bord';
   const t=new Date();
   $('#days').innerHTML=[-3,-2,-1,0,1,2,3].map(i=>{const d=new Date(t);d.setDate(t.getDate()+i);return `<span class="${i?'':'on'}">${d.toLocaleDateString('fr-FR',{weekday:'short'})}<br>${d.getDate()}</span>`}).join('');
   $$('[data-v]').forEach(s=>s.hidden=s.dataset.v!==v);
@@ -372,7 +371,7 @@ $('main').addEventListener('click',ev=>{
 $('#exporter').onclick=()=>{
   const lien=document.createElement('a');
   lien.href=URL.createObjectURL(new Blob([JSON.stringify({v:2,eleves,pays,prefs},null,2)],{type:'application/json'}));
-  lien.download='edutech-'+new Date().toISOString().slice(0,10)+'.json';
+  lien.download='DigiSchool-'+new Date().toISOString().slice(0,10)+'.json';
   lien.click();setTimeout(()=>URL.revokeObjectURL(lien.href),1000);
   $('#etat').textContent='Sauvegarde téléchargée. Gardez une copie hors de cet ordinateur.';
 };
@@ -384,7 +383,7 @@ $('#fichier').onchange=async ev=>{
   lu=null;$('#restaurer').hidden=true;
   const f=ev.target.files[0];if(!f)return;
   try{const d=JSON.parse(await f.text());if(!valide(d))throw 0;lu=d;$('#restaurer').hidden=false;$('#etat').textContent=`Fichier lu : ${d.eleves.length} élèves, ${d.pays.length} versements.`}
-  catch(e){$('#etat').textContent='Ce fichier n’est pas une sauvegarde EduTech valide.'}
+  catch(e){$('#etat').textContent='Ce fichier n’est pas une sauvegarde DigiSchool valide.'}
 };
 $('#restaurer').onclick=()=>{
   finModif();
@@ -392,7 +391,8 @@ $('#restaurer').onclick=()=>{
   const r=lu.prefs||{};
   if(typeof r.ecole==='string')prefs.ecole=r.ecole;
   for(const c of CLASSES)if(Number.isFinite(r.frais?.[c]))prefs.frais[c]=r.frais[c];
-  $('#ecole').value=prefs.ecole;$$('.frais').forEach(f=>f.value=prefs.frais[f.dataset.c]??'');
+  $$('.frais').forEach(f=>f.value=prefs.frais[f.dataset.c]??'');
+  if(typeof window.refreshDigiSchoolHome==='function')window.refreshDigiSchoolHome();
   lu=null;$('#restaurer').hidden=true;$('#fichier').value='';render();
   $('#etat').textContent='Données restaurées.';
 };
@@ -473,7 +473,7 @@ document.addEventListener('submit',ev=>{
 },true);
 
 function imprimer(titre,corps){
-  $('#impression').innerHTML=`<h2>${esc(prefs.ecole||'EduTech')}</h2><h3>${titre}</h3>${corps}<p>Date d’impression : ${new Date().toLocaleDateString('fr-FR')}</p><p style="margin-top:40px">Signature et cachet :</p>`;
+  $('#impression').innerHTML=`<h2>${esc(prefs.ecole||'DigiSchool')}</h2><h3>${titre}</h3>${corps}<p>Date d’impression : ${new Date().toLocaleDateString('fr-FR')}</p><p style="margin-top:40px">Signature et cachet :</p>`;
   window.print();
 }
 $('main').addEventListener('click',ev=>{
@@ -524,62 +524,79 @@ $('#q').oninput=render;
 render();
 })();
 </script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 (()=>{
-const form=$('#fLogin'), [code,tel,pin]=form.querySelectorAll('input'), bouton=form.querySelector('button'), info=form.querySelector('small');
-const lire=()=>{try{return JSON.parse(localStorage.getItem('edutogo-comptes'))||{}}catch(e){return {}}};
-const hex=b=>[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('');
-const empreinte=async(p,sel)=>{
-  const k=await crypto.subtle.importKey('raw',new TextEncoder().encode(p),'PBKDF2',false,['deriveBits']);
-  return hex(await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt:new TextEncoder().encode(sel),iterations:150000},k,256));
-};
-const nom=document.createElement('input');nom.placeholder='Nom de l’établissement';nom.setAttribute('aria-label',nom.placeholder);nom.hidden=true;
-form.prepend(nom);
-const bascule=document.createElement('button');bascule.type='button';bascule.className='modif';
-form.append(bascule);
-let creation=!Object.keys(lire()).length;
+'use strict';
+const form=$('#fLogin');
+const [code,tel,pin]=form.querySelectorAll('input');
+const bouton=form.querySelector('button');
+const info=form.querySelector('small');
+const SUPABASE_URL='https://tarsguayditwxlribobb.supabase.co';
+const SUPABASE_PUBLISHABLE_KEY='sb_publishable_KCSEDdkaO-Lkg4teEwk1iQ_4wbIAh_1';
+let db=null;
+function getDb(){
+ if(db)return db;
+ if(!window.supabase?.createClient)throw new Error('La connexion sécurisée ne s’est pas chargée. Vérifiez Internet puis rechargez la page.');
+ db=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY,{auth:{persistSession:true,autoRefreshToken:true}});
+ return db;
+}
+const nom=document.createElement('input');nom.placeholder='Nom de l’établissement';nom.setAttribute('aria-label',nom.placeholder);nom.required=true;
+const directeur=document.createElement('input');directeur.placeholder='Nom du responsable / directeur';directeur.setAttribute('aria-label',directeur.placeholder);directeur.required=true;
+const email=document.createElement('input');email.type='email';email.placeholder='Adresse e-mail du responsable';email.setAttribute('aria-label',email.placeholder);email.required=true;
+const type=document.createElement('select');type.setAttribute('aria-label','Type d’établissement');type.innerHTML='<option value="">Type d’établissement</option><option>École primaire</option><option>Collège</option><option>Lycée</option><option>Complexe scolaire</option><option>Université / Institut</option><option>Autre</option>';type.required=true;
+const ville=document.createElement('input');ville.placeholder='Ville';ville.setAttribute('aria-label','Ville');ville.required=true;
+const pays=document.createElement('input');pays.value='Togo';pays.placeholder='Pays';pays.setAttribute('aria-label','Pays');pays.required=true;
+const extra=[nom,directeur,email,type,ville,pays];
+form.insertBefore(nom,code);form.insertBefore(directeur,code);form.insertBefore(email,code);form.insertBefore(type,code);form.insertBefore(ville,code);form.insertBefore(pays,code);
+const bascule=document.createElement('button');bascule.type='button';bascule.className='modif';form.append(bascule);
+let creation=true;
 function mode(){
-  nom.hidden=!creation;nom.required=creation;
-  bouton.textContent=creation?'Créer le compte':'Se connecter';
-  bascule.textContent=creation?'J’ai déjà un compte':'Créer un compte établissement';
-  info.textContent=creation?'Choisissez un PIN de 4 à 6 chiffres et notez-le : il ne peut pas être récupéré.':'Le compte est enregistré sur cet appareil seulement.';
+ extra.forEach(el=>{el.hidden=!creation;el.required=creation;});
+ code.hidden=creation;code.required=!creation;
+ tel.hidden=false;tel.required=true;pin.hidden=!creation;pin.required=!creation;
+ bouton.textContent=creation?'Envoyer la demande d’inscription':'Se connecter';
+ bascule.textContent=creation?'J’ai déjà un compte':'Créer une demande pour mon établissement';
+ info.textContent=creation?'Votre demande sera envoyée à l’administration centrale. Aucun compte ne sera activé avant validation.':'Connexion locale : utilisez les identifiants du compte déjà configuré sur cet appareil.';
 }
 bascule.onclick=()=>{creation=!creation;mode()};
 mode();
-
-document.addEventListener('submit',async ev=>{
-  if(ev.target!==form)return;
-  ev.preventDefault();ev.stopImmediatePropagation();
-  const c=code.value.trim().toUpperCase(), t=tel.value.replace(/\D/g,'').slice(-8), p=pin.value, comptes=lire();
-  try{
-    if(creation){
-      if(!c||!nom.value.trim()||t.length!==8||!/^\d{4,6}$/.test(p)){info.textContent='Vérifiez le nom, le code, le numéro (8 chiffres) et le PIN (4 à 6 chiffres).';return}
-      if(comptes[c]){info.textContent='Ce code établissement existe déjà.';return}
-      const sel=hex(crypto.getRandomValues(new Uint8Array(16)));
-      const hash=await empreinte(p,sel);
-      // le premier compte reprend les données déjà saisies
-      const ancien=!Object.keys(comptes).length&&localStorage.getItem('edutogo');
-      const d=ancien?JSON.parse(ancien):{v:2,eleves:[],pays:[],prefs:{color:'origine',theme:'',accent:3}};
-      d.prefs={...d.prefs,ecole:nom.value.trim()};
-      localStorage.setItem('edutogo:'+c,JSON.stringify(d));
-      comptes[c]={tel:t,sel,hash};
-      localStorage.setItem('edutogo-comptes',JSON.stringify(comptes));
-    }else{
-      const k=comptes[c];
-      if(!k||k.tel!==t||await empreinte(p,k.sel)!==k.hash){info.textContent='Code, numéro ou PIN incorrect.';pin.value='';return}
-    }
-    sessionStorage.setItem('edutogo-session',c);
-    location.reload();
-  }catch(e){info.textContent='Connexion impossible. Ouvrez la page avec Go Live et autorisez le stockage.'}
+form.addEventListener('submit',async ev=>{
+ if(ev.target!==form)return;
+ ev.preventDefault();ev.stopImmediatePropagation();
+ bouton.disabled=true;
+ try{
+  const phone=tel.value.replace(/\D/g,'').slice(-8);
+  if(creation){
+   if(!nom.value.trim()||!directeur.value.trim()||!email.value.trim()||!type.value||!ville.value.trim()||!pays.value.trim()||phone.length!==8){
+    info.textContent='Complétez tous les champs et vérifiez le numéro de téléphone (8 chiffres).';return;
+   }
+   const {error}=await getDb().from('establishment_requests').insert({
+    establishment_name:nom.value.trim(),director_name:directeur.value.trim(),email:email.value.trim().toLowerCase(),
+    phone,establishment_type:type.value,city:ville.value.trim(),country:pays.value.trim(),status:'pending'
+   });
+   if(error)throw error;
+   form.reset();pays.value='Togo';
+   info.textContent='Demande envoyée avec succès. Elle est en attente de validation par l’administration centrale. Vous ne pouvez pas encore vous connecter.';
+   info.style.color='#61d69a';
+  }else{
+   const comptes=(()=>{try{return JSON.parse(localStorage.getItem('edutogo-comptes'))||{}}catch(e){return {}}})();
+   const c=code.value.trim().toUpperCase(),p=pin.value,k=comptes[c];
+   if(!k||k.tel!==phone||!p){info.textContent='Identifiants incorrects ou compte non disponible sur cet appareil.';return;}
+   const hex=b=>[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('');
+   const empreinte=async(p,sel)=>{const key=await crypto.subtle.importKey('raw',new TextEncoder().encode(p),'PBKDF2',false,['deriveBits']);return hex(await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt:new TextEncoder().encode(sel),iterations:150000},key,256));};
+   if(await empreinte(p,k.sel)!==k.hash){info.textContent='Identifiants incorrects.';return;}
+   sessionStorage.setItem('edutogo-session',c);location.reload();
+  }
+ }catch(err){
+  info.style.color='#ff8093';
+  info.textContent='Envoi impossible : '+(err.message||'erreur inconnue')+'. Vérifiez la connexion et les autorisations Supabase.';
+ }finally{bouton.disabled=false;}
 },true);
-
-if(SESSION){
-  $('#login').hidden=true;$('#app').hidden=false;show('Accueil');
-  const sortie=document.createElement('button');sortie.type='button';sortie.textContent='Se déconnecter';
-  sortie.onclick=()=>{sessionStorage.removeItem('edutogo-session');location.reload()};
-  const boite=document.createElement('div');boite.className='box';boite.style.maxWidth='420px';
-  const titre=document.createElement('p');titre.textContent='Compte établissement : '+SESSION;titre.style.marginBottom='12px';
-  boite.append(titre,sortie);$('[data-v="Réglages"]').append(boite);
+if(SESSION){$('#login').hidden=true;$('#app').hidden=false;show('Accueil');
+ const sortie=document.createElement('button');sortie.type='button';sortie.textContent='Se déconnecter';sortie.onclick=()=>{sessionStorage.removeItem('edutogo-session');location.reload()};
+ const boite=document.createElement('div');boite.className='box';boite.style.maxWidth='420px';
+ const titre=document.createElement('p');titre.textContent='Compte établissement : '+SESSION;titre.style.marginBottom='12px';boite.append(titre,sortie);$('[data-v="Réglages"]').append(boite);
 }
 })();
 </script>
@@ -601,7 +618,7 @@ input[type=range]{background:none;border:0;box-shadow:none;padding:0;accent-colo
 </style>
 <dialog id="politique" aria-labelledby="pt">
 <h2 id="pt">Politique de confidentialité</h2>
-<h3>Qui est responsable ?</h3><p>L’établissement qui utilise EduTech décide des données saisies et en est responsable. EduTech est édité par RaimixTech.</p>
+<h3>Qui est responsable ?</h3><p>L’établissement qui utilise DigiSchool décide des données saisies et en est responsable. DigiSchool est édité par RaimixTech.</p>
 <h3>Données enregistrées</h3><p>Nom et classe des élèves, téléphone des parents, notes, versements, nom de l’établissement et identifiants du compte.</p>
 <h3>Utilisation</h3><p>Uniquement pour la gestion scolaire : inscriptions, scolarité, bulletins, reçus et messages aux parents. Aucune vente ni publicité.</p>
 <h3>Conservation et partage</h3><p>Dans cette version, les données restent dans le navigateur de cet appareil. Quand vous envoyez un message par WhatsApp, son contenu et le numéro passent par ce service. Les sauvegardes téléchargées sont sous votre responsabilité.</p>
@@ -665,7 +682,7 @@ ancien.replaceWith(zone);
 
 <style>
 /* =====================================
-   EDUTECH - OPTIMISATION MOBILE
+   DigiSchool - OPTIMISATION MOBILE
 ===================================== */
 html{width:100%;overflow-x:hidden;scroll-behavior:smooth}
 body{width:100%;overflow-x:hidden;-webkit-tap-highlight-color:transparent}
@@ -824,9 +841,9 @@ const studentList=$('#eleves');
 if(studentList){const decorate=()=>studentList.querySelectorAll('li').forEach(li=>{const edit=li.querySelector('[data-modif]');if(!edit||li.querySelector('[data-et-profile]'))return;const b=document.createElement('button');b.type='button';b.className='modif';b.textContent='Fiche';b.dataset.etProfile=edit.dataset.modif;b.style.width='auto';edit.parentElement.append(b)});new MutationObserver(decorate).observe(studentList,{childList:true,subtree:true});decorate();studentList.addEventListener('click',ev=>{const b=ev.target.closest('[data-et-profile]');if(b){const e=find(b.dataset.etProfile);if(e)profile(e)}})}
 // Exports faciles à retrouver dans les rubriques concernées.
 const elevesSection=$('[data-v="Élèves"]');
-if(elevesSection){const box=addBox(elevesSection,'Exporter les données',`<p class="et-muted">Téléchargez la liste des élèves au format CSV, compatible avec Excel.</p><div class="et-actions"><button type="button" id="etExportStudents">Exporter les élèves</button></div>`);box.querySelector('#etExportStudents').onclick=()=>csv('edutech-eleves.csv',[['Matricule','Nom','Classe','Téléphone parent','Total versé','Frais','Reste'],...eleves.map(e=>{const paid=pays.filter(p=>p.id==e.id).reduce((s,p)=>s+(+p.montant||0),0),fee=+(prefs.frais[e.classe]||0);return[mat(e),e.nom,e.classe,e.tel||'',paid,fee,Math.max(0,fee-paid)]})])}
+if(elevesSection){const box=addBox(elevesSection,'Exporter les données',`<p class="et-muted">Téléchargez la liste des élèves au format CSV, compatible avec Excel.</p><div class="et-actions"><button type="button" id="etExportStudents">Exporter les élèves</button></div>`);box.querySelector('#etExportStudents').onclick=()=>csv('DigiSchool-eleves.csv',[['Matricule','Nom','Classe','Téléphone parent','Total versé','Frais','Reste'],...eleves.map(e=>{const paid=pays.filter(p=>p.id==e.id).reduce((s,p)=>s+(+p.montant||0),0),fee=+(prefs.frais[e.classe]||0);return[mat(e),e.nom,e.classe,e.tel||'',paid,fee,Math.max(0,fee-paid)]})])}
 const paySection=$('[data-v="Paiements"]');
-if(paySection){const box=addBox(paySection,'Rapport financier',`<p class="et-muted">Synthèse calculée à partir des versements enregistrés sur cet appareil.</p><div id="etFinanceSummary" class="et-notice"></div><div class="et-actions"><button type="button" id="etExportPays">Exporter les paiements</button><button type="button" class="modif" id="etPrintFinance">Imprimer le bilan</button></div>`);const update=()=>{const total=pays.reduce((s,p)=>s+(+p.montant||0),0),expected=eleves.reduce((s,e)=>s+(+prefs.frais[e.classe]||0),0);box.querySelector('#etFinanceSummary').innerHTML=`Total encaissé : <b>${money(total)}</b><br>Frais théoriques : <b>${money(expected)}</b><br>Reste théorique : <b>${money(Math.max(0,expected-total))}</b><br>Nombre de versements : <b>${pays.length}</b>`};update();new MutationObserver(update).observe($('#pays'),{childList:true,subtree:true});box.querySelector('#etExportPays').onclick=()=>csv('edutech-paiements.csv',[['Élève','Matricule','Montant FCFA','Mode','Date'],...pays.map(p=>{const e=find(p.id);return[e?.nom||'Élève supprimé',e?mat(e):'',p.montant,p.mode,p.date||'']})]);box.querySelector('#etPrintFinance').onclick=()=>{const total=pays.reduce((s,p)=>s+(+p.montant||0),0),expected=eleves.reduce((s,e)=>s+(+prefs.frais[e.classe]||0),0);imprimer('Bilan financier',`<p>Total encaissé : <b>${money(total)}</b></p><p>Frais théoriques : ${money(expected)}</p><p>Reste théorique : ${money(Math.max(0,expected-total))}</p><table><tr><th>Élève</th><th>Montant</th><th>Mode</th><th>Date</th></tr>${pays.map(p=>`<tr><td>${safe(find(p.id)?.nom||'Élève supprimé')}</td><td>${money(p.montant)}</td><td>${safe(p.mode)}</td><td>${p.date?new Date(p.date).toLocaleDateString('fr-FR'):'-'}</td></tr>`).join('')}</table>`)}}
+if(paySection){const box=addBox(paySection,'Rapport financier',`<p class="et-muted">Synthèse calculée à partir des versements enregistrés sur cet appareil.</p><div id="etFinanceSummary" class="et-notice"></div><div class="et-actions"><button type="button" id="etExportPays">Exporter les paiements</button><button type="button" class="modif" id="etPrintFinance">Imprimer le bilan</button></div>`);const update=()=>{const total=pays.reduce((s,p)=>s+(+p.montant||0),0),expected=eleves.reduce((s,e)=>s+(+prefs.frais[e.classe]||0),0);box.querySelector('#etFinanceSummary').innerHTML=`Total encaissé : <b>${money(total)}</b><br>Frais théoriques : <b>${money(expected)}</b><br>Reste théorique : <b>${money(Math.max(0,expected-total))}</b><br>Nombre de versements : <b>${pays.length}</b>`};update();new MutationObserver(update).observe($('#pays'),{childList:true,subtree:true});box.querySelector('#etExportPays').onclick=()=>csv('DigiSchool-paiements.csv',[['Élève','Matricule','Montant FCFA','Mode','Date'],...pays.map(p=>{const e=find(p.id);return[e?.nom||'Élève supprimé',e?mat(e):'',p.montant,p.mode,p.date||'']})]);box.querySelector('#etPrintFinance').onclick=()=>{const total=pays.reduce((s,p)=>s+(+p.montant||0),0),expected=eleves.reduce((s,e)=>s+(+prefs.frais[e.classe]||0),0);imprimer('Bilan financier',`<p>Total encaissé : <b>${money(total)}</b></p><p>Frais théoriques : ${money(expected)}</p><p>Reste théorique : ${money(Math.max(0,expected-total))}</p><table><tr><th>Élève</th><th>Montant</th><th>Mode</th><th>Date</th></tr>${pays.map(p=>`<tr><td>${safe(find(p.id)?.nom||'Élève supprimé')}</td><td>${money(p.montant)}</td><td>${safe(p.mode)}</td><td>${p.date?new Date(p.date).toLocaleDateString('fr-FR'):'-'}</td></tr>`).join('')}</table>`)}}
 // Classement par classe et par trimestre, calculé depuis les notes déjà saisies.
 const noteSection=$('[data-v="Notes"]');
 if(noteSection){const box=addBox(noteSection,'Classement de la classe',`<label>Classe<select id="etRankClass"></select></label><label>Trimestre<select id="etRankTerm"><option value="1">Trimestre 1</option><option value="2">Trimestre 2</option><option value="3">Trimestre 3</option></select></label><ol id="etRanking" style="padding-left:22px;margin-top:12px"></ol>`);const cl=box.querySelector('#etRankClass'),term=box.querySelector('#etRankTerm'),list=box.querySelector('#etRanking');cl.innerHTML=CLASSES.map(c=>`<option>${safe(c)}</option>`).join('');const draw=()=>{const rows=eleves.filter(e=>e.classe===cl.value).map(e=>{const ns=(e.notes||[]).filter(n=>(n.tri||1)==term.value);const avg=ns.length?ns.reduce((s,n)=>s+(+n.note||0),0)/ns.length:null;return{e,avg}}).filter(x=>x.avg!==null).sort((a,b)=>b.avg-a.avg);list.innerHTML=rows.map((x,i)=>`<li><span>${i+1}. ${safe(x.e.nom)}</span><b>${x.avg.toFixed(2)}/20</b></li>`).join('')||'<li>Aucune note pour cette sélection.</li>'};cl.onchange=term.onchange=draw;draw()}
@@ -909,9 +926,16 @@ if(dash){const box=addBox(dash,'Points à surveiller',`<div id="etAlerts" class=
 
 
 
-<!-- Accueil Premium EduTech : même palette, présentation plus vivante -->
+<!-- Accueil Premium DigiSchool : même palette, présentation plus vivante -->
 <style>
 [data-v="Accueil"]{--home-gap:16px}
+[data-v="Accueil"] .home-school{display:flex;align-items:center;gap:16px;padding:16px 20px;margin:0 0 14px;border:1px solid var(--line);border-radius:18px;background:var(--verre);box-shadow:inset 0 1px 0 #ffffff18;}
+[data-v="Accueil"] .home-school-mark{width:64px;height:64px;flex:0 0 64px;display:grid;place-items:center;overflow:hidden;border-radius:16px;background:color-mix(in srgb,var(--pri) 18%,transparent);font-size:1.65rem}.home-school-mark img{width:100%;height:100%;object-fit:contain;padding:5px}.ds-logo-preview{width:76px;height:76px;object-fit:contain;border:1px solid var(--line);border-radius:14px;padding:6px;background:var(--verre)}
+[data-v="Accueil"] .home-school-content{min-width:0;flex:1}
+[data-v="Accueil"] .home-school-name{font-size:1.12rem;font-weight:750;overflow-wrap:anywhere}
+[data-v="Accueil"] .home-school-label{font-size:.72rem;color:var(--mut);text-transform:uppercase;letter-spacing:.08em;margin-bottom:3px}
+[data-v="Accueil"] .home-school-meta{display:flex;flex-wrap:wrap;gap:5px 14px;color:var(--mut);font-size:.8rem;margin-top:5px}
+[data-v="Accueil"] .home-school-edit{width:auto;margin:0;padding:9px 13px;white-space:nowrap;background:transparent;border:1px solid var(--line);color:var(--ink)}
 [data-v="Accueil"] .home-top{position:relative;overflow:hidden;padding:clamp(22px,4vw,34px);margin:0 0 var(--home-gap);isolation:isolate}
 [data-v="Accueil"] .home-top:before,[data-v="Accueil"] .home-top:after{content:"";position:absolute;border-radius:50%;pointer-events:none;z-index:-1;filter:blur(2px)}
 [data-v="Accueil"] .home-top:before{width:230px;height:230px;right:-65px;top:-115px;background:radial-gradient(circle,var(--pri),transparent 68%);opacity:.22}
@@ -954,6 +978,7 @@ if(dash){const box=addBox(dash,'Points à surveiller',`<div id="etAlerts" class=
 [data-v="Accueil"] .home-animate{animation:homeRise .45s ease both}
 [data-v="Accueil"] .home-animate:nth-child(2){animation-delay:.05s}[data-v="Accueil"] .home-animate:nth-child(3){animation-delay:.1s}[data-v="Accueil"] .home-animate:nth-child(4){animation-delay:.15s}
 @media(max-width:760px){[data-v="Accueil"] .home-shortcuts{grid-template-columns:repeat(2,minmax(0,1fr))}[data-v="Accueil"] .home-lower{grid-template-columns:1fr}}
+@media(max-width:520px){[data-v="Accueil"] .home-school{align-items:flex-start;gap:11px;padding:13px}[data-v="Accueil"] .home-school-mark{width:42px;height:42px;flex-basis:42px;font-size:1.35rem}[data-v="Accueil"] .home-school-name{font-size:1rem}[data-v="Accueil"] .home-school-meta{font-size:.74rem}[data-v="Accueil"] .home-school-edit{padding:7px 9px;font-size:.75rem}}
 @media(max-width:430px){[data-v="Accueil"]{--home-gap:11px}[data-v="Accueil"] .home-top{padding:19px 17px}[data-v="Accueil"] .home-top .home-actions{display:grid;grid-template-columns:1fr 1fr}[data-v="Accueil"] .home-top .home-actions button{width:100%;padding:10px 8px;font-size:.82rem}[data-v="Accueil"] .home-kpis{gap:8px}[data-v="Accueil"] .home-kpi{padding:11px 10px}[data-v="Accueil"] .home-kpi span{font-size:.72rem}[data-v="Accueil"] .home-kpi strong{font-size:1.18rem}[data-v="Accueil"] .home-shortcuts{gap:8px}[data-v="Accueil"] .home-shortcut{padding:10px;gap:8px;min-height:68px}[data-v="Accueil"] .home-shortcut .home-icon{width:34px;height:34px;flex-basis:34px;font-size:1.05rem}[data-v="Accueil"] .home-shortcut b{font-size:.82rem}[data-v="Accueil"] .home-shortcut small{font-size:.68rem}}
 @media(prefers-reduced-motion:reduce){[data-v="Accueil"] .home-animate{animation:none}[data-v="Accueil"] .home-kpi,[data-v="Accueil"] .home-shortcut{transition:none}}
 </style>
@@ -968,10 +993,27 @@ if(dash){const box=addBox(dash,'Points à surveiller',`<div id="etAlerts" class=
  const paid=pays.reduce((sum,p)=>sum+(+p.montant||0),0);
  const unpaid=eleves.filter(e=>{const amount=pays.filter(p=>p.id==e.id).reduce((s,p)=>s+(+p.montant||0),0);return amount<(+prefs.frais[e.classe]||0)}).length;
  const recent=[...pays].slice(-4).reverse();
+ window.refreshDigiSchoolHome=()=>{
+  const box=section.querySelector('.home-school');if(!box)return;
+  const meta=[prefs.directeur&&'Direction : '+prefs.directeur,prefs.annee&&'Année scolaire : '+prefs.annee,prefs.telephone&&'Tél. : '+prefs.telephone,prefs.adresse].filter(Boolean);
+  box.querySelector('.home-school-name').textContent=prefs.ecole||'Nom de votre établissement';
+  box.querySelector('.home-school-meta').textContent=meta.join(' · ')||'Ajoutez les coordonnées et les informations de votre établissement dans Mon Etablissement.';
+  const mark=box.querySelector('.home-school-mark');
+  mark.innerHTML=prefs.logo?'<img src="'+prefs.logo+'" alt="Logo de l’établissement">':'🏫';
+ };
+ const schoolMeta=[prefs.directeur&&'Direction : '+prefs.directeur,prefs.annee&&'Année scolaire : '+prefs.annee,prefs.telephone&&'Tél. : '+prefs.telephone,prefs.adresse].filter(Boolean);
  section.innerHTML=`
+  <div class="home-school home-animate">
+   <div class="home-school-mark" aria-label="Logo de l’établissement">${prefs.logo?`<img src="${prefs.logo}" alt="Logo de l’établissement">`:'🏫'}</div>
+   <div class="home-school-content"><div class="home-school-label">Établissement scolaire</div>
+    <div class="home-school-name">${esc(prefs.ecole||'Nom de votre établissement')}</div>
+    <div class="home-school-meta">${schoolMeta.length?schoolMeta.map(x=>'<span>'+esc(x)+'</span>').join(''):'<span>Ajoutez les coordonnées et les informations de votre établissement dans Mon Etablissement.</span>'}</div>
+   </div>
+   <button type="button" class="home-school-edit" onclick="show('Mon Etablissement')">Modifier</button>
+  </div>
   <div class="hero home-top home-animate">
    <div class="home-eyebrow"><i class="home-dot"></i> Votre espace de gestion scolaire</div>
-   <h2>Bienvenue sur EduTech 👋</h2>
+   <h2>Bienvenue sur DigiSchool 👋</h2>
    <p>Tout votre établissement en un seul endroit. Suivez les élèves, les paiements et les résultats avec une interface simple et claire.</p>
    <div class="home-actions"><button type="button" onclick="show('Tableau de bord')">Voir le tableau de bord</button><button type="button" class="home-secondary" onclick="show('Élèves')">+ Ajouter un élève</button></div>
    <div class="home-date">${esc(date)}</div>
@@ -986,11 +1028,11 @@ if(dash){const box=addBox(dash,'Points à surveiller',`<div id="etAlerts" class=
    <button class="home-shortcut home-animate" type="button" onclick="show('Élèves')"><span class="home-icon">👨‍🎓</span><span><b>Élèves</b><small>Inscriptions et fiches</small></span></button>
    <button class="home-shortcut home-animate" type="button" onclick="show('Paiements')"><span class="home-icon">💳</span><span><b>Paiements</b><small>Versements et reçus</small></span></button>
    <button class="home-shortcut home-animate" type="button" onclick="show('Notes')"><span class="home-icon">📚</span><span><b>Notes</b><small>Résultats et bulletins</small></span></button>
-   <button class="home-shortcut home-animate" type="button" onclick="show('Réglages')"><span class="home-icon">⚙️</span><span><b>Réglages</b><small>Personnaliser EduTech</small></span></button>
+   <button class="home-shortcut home-animate" type="button" onclick="show('Réglages')"><span class="home-icon">⚙️</span><span><b>Réglages</b><small>Personnaliser DigiSchool</small></span></button>
   </div>
   <div class="home-lower">
    <div class="box home-panel"><h3>Activité récente</h3>${recent.length?`<ul class="home-activity">${recent.map(p=>{const e=eleves.find(x=>x.id==p.id);return `<li><span>${esc(e?.nom||'Élève')}<small>${esc(p.mode||'Paiement')}${p.date?' · '+esc(new Date(p.date).toLocaleDateString('fr-FR')):''}</small></span><b>${money(p.montant)}</b></li>`}).join('')}</ul>`:'<p class="home-empty">Les derniers paiements apparaîtront ici dès leur enregistrement.</p>'}<div class="home-footnote"><button type="button" class="home-secondary" onclick="show('Paiements')">Consulter les paiements</button></div></div>
-   <div class="box home-panel"><h3>EduTech en bref</h3><ul class="home-features"><li>✓ Suivi des inscriptions</li><li>✓ Gestion des paiements</li><li>✓ Notes et bulletins</li><li>✓ Rapports et statistiques</li></ul><p class="home-footnote">Une gestion scolaire plus simple, sur téléphone comme sur ordinateur.</p></div>
+   <div class="box home-panel"><h3>DigiSchool en bref</h3><ul class="home-features"><li>✓ Suivi des inscriptions</li><li>✓ Gestion des paiements</li><li>✓ Notes et bulletins</li><li>✓ Rapports et statistiques</li></ul><p class="home-footnote">Une gestion scolaire plus simple, sur téléphone comme sur ordinateur.</p></div>
   </div>`;
 })();
 </script>
@@ -1000,13 +1042,13 @@ if(dash){const box=addBox(dash,'Points à surveiller',`<div id="etAlerts" class=
 <script>
 (()=>{
   // La navigation conserve désormais une position de départ cohérente.
-  if (typeof show === 'function' && !window.__edutechScrollFix) {
+  if (typeof show === 'function' && !window.__DigiSchoolScrollFix) {
     const ancienneNavigation = show;
     show = function(v) {
       ancienneNavigation(v);
       requestAnimationFrame(() => window.scrollTo({top: 0, left: 0, behavior: 'instant'}));
     };
-    window.__edutechScrollFix = true;
+    window.__DigiSchoolScrollFix = true;
   }
 
   // La fenêtre de confidentialité s'ouvre toujours au début de son contenu.
@@ -1030,10 +1072,187 @@ if(dash){const box=addBox(dash,'Points à surveiller',`<div id="etAlerts" class=
 })();
 </script>
 
+
+<!-- Modules complémentaires : rapports, accès équipe et espace parents (stockage local) -->
+<style>
+.et-access-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:12px}
+.et-access-grid .box{margin:0;padding:14px}.et-parent-dialog{width:min(620px,94vw);max-height:88vh;overflow:auto;margin:auto;padding:22px;border:1px solid var(--line);border-radius:20px;background:var(--bg);color:var(--ink)}
+.et-parent-dialog::backdrop{background:#000b}.et-muted{color:var(--mut)}
+@media(max-width:480px){.et-access-grid{grid-template-columns:1fr}}
+@media print {
+  @page {
+    size: A4;
+    margin: 15mm;
+  }
+
+  html, body {
+    background: #fff !important;
+    color: #000 !important;
+    height: auto !important;
+    overflow: visible !important;
+  }
+
+  body > *:not(#impression):not(#etPrintArea) {
+    display: none !important;
+  }
+
+  #impression,
+  #etPrintArea {
+    display: block !important;
+    visibility: visible !important;
+    position: static !important;
+    width: 100% !important;
+    height: auto !important;
+    overflow: visible !important;
+    background: #fff !important;
+    color: #000 !important;
+    padding: 0 !important;
+  }
+
+  #impression table,
+  #etPrintArea table {
+    width: 100%;
+    border-collapse: collapse;
+  }
+
+  #impression th, #impression td,
+  #etPrintArea th, #etPrintArea td {
+    border: 1px solid #777;
+    padding: 7px;
+    color: #000 !important;
+  }
+}
+</style>
+<div id="etPrintArea" hidden></div>
+<script>
+(()=>{
+'use strict';
+const $=s=>document.querySelector(s), esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=n=>(+n||0).toLocaleString('fr-FR')+' FCFA';
+const accessKey='edutogo-acces:'+((sessionStorage.getItem('edutogo-session')||'demo'));
+let access=[];try{access=JSON.parse(localStorage.getItem(accessKey)||'[]')}catch{}
+const storeAccess=()=>localStorage.setItem(accessKey,JSON.stringify(access));
+const settings=$('[data-v="Réglages"]');
+if(settings){
+ const team=document.createElement('div');team.className='box';team.innerHTML=`<h3>Comptes de l'équipe</h3><p class="et-muted">Préparez les profils de travail et leurs rôles. Dans cette version locale, ces profils ne constituent pas encore des comptes sécurisés indépendants.</p><form id="etStaffForm"><label>Nom du membre<input name="name" required placeholder="Nom et prénom"></label><label>Rôle<select name="role"><option>Administrateur</option><option>Secrétariat</option><option>Comptabilité</option><option>Enseignant</option></select></label><button>Ajouter le profil</button></form><ul id="etStaffList"></ul>`;
+ settings.append(team);
+ const drawTeam=()=>team.querySelector('#etStaffList').innerHTML=access.map((a,i)=>`<li><span><b>${esc(a.name)}</b><br><small>${esc(a.role)}</small></span><button type="button" class="suppr" data-delstaff="${i}">Supprimer</button></li>`).join('')||'<li>Aucun profil enregistré.</li>';
+ team.querySelector('#etStaffForm').onsubmit=e=>{e.preventDefault();const f=e.target;access.push({name:f.name.value.trim(),role:f.role.value});storeAccess();f.reset();drawTeam()};
+ team.addEventListener('click',e=>{const b=e.target.closest('[data-delstaff]');if(b){access.splice(+b.dataset.delstaff,1);storeAccess();drawTeam()}});drawTeam();
+ const info=document.createElement('div');info.className='box';info.innerHTML='<h3>Accès parents</h3><p class="et-muted">Générez un identifiant et un code PIN à remettre au parent. Le portail ci-dessous affiche uniquement les informations de l’élève associé.</p><p>Les accès sont conservés sur cet appareil.</p>';settings.append(info);
+}
+// Génération d'identifiants parent par élève, sans exposer les données dans une URL.
+const students=$('[data-v="Élèves"]');
+if(students){const b=document.createElement('div');b.className='box';b.innerHTML='<h3>Identifiants de l’espace parents</h3><p class="et-muted">Créez ou affichez les accès parent pour un élève. Remettez le code et le PIN au responsable légal.</p><label>Élève<select id="etParentStudent"></select></label><div class="et-access-grid"><div class="box">Identifiant<br><b id="etParentCode">—</b></div><div class="box">Code PIN<br><b id="etParentPin">—</b></div></div><div class="et-actions"><button type="button" id="etMakeParent">Générer les accès</button><button type="button" class="modif" id="etShowParent">Afficher les accès</button></div><small id="etParentStatus"></small>';students.append(b);
+ const sel=b.querySelector('#etParentStudent'),code=b.querySelector('#etParentCode'),pin=b.querySelector('#etParentPin');
+ const fill=()=>{const old=sel.value;sel.innerHTML=eleves.map(e=>`<option value="${e.id}">${esc(e.nom)} — ${esc(e.classe)}</option>`).join('');if(old)sel.value=old};fill();
+ const show=()=>{const e=find(sel.value);code.textContent=e?.parentCode||'Non généré';pin.textContent=e?.parentPin||'Non généré'};
+ b.querySelector('#etMakeParent').onclick=()=>{const e=find(sel.value);if(!e)return;e.parentCode='P'+String(e.id).padStart(4,'0')+'-'+Math.random().toString(36).slice(2,5).toUpperCase();e.parentPin=String(Math.floor(100000+Math.random()*900000));save();show();b.querySelector('#etParentStatus').textContent='Accès créé. Communiquez ces identifiants au parent de manière confidentielle.'};
+ b.querySelector('#etShowParent').onclick=show;show();
+}
+// Portail parents accessible depuis l'écran de connexion et depuis l'application.
+const portal=document.createElement('dialog');portal.className='et-parent-dialog';portal.id='etParentPortal';document.body.append(portal);
+function openPortal(){portal.innerHTML=`<h2>Espace parents</h2><p class="et-muted">Connectez-vous avec les identifiants remis par l’établissement.</p><form id="etParentLogin"><label>Identifiant parent<input name="code" required autocomplete="username"></label><label>Code PIN<input name="pin" type="password" inputmode="numeric" required autocomplete="current-password"></label><button>Consulter le dossier</button></form><div id="etParentResult" aria-live="polite"></div><button type="button" class="modif" id="etParentClose" style="margin-top:14px">Fermer</button>`;
+ portal.querySelector('#etParentClose').onclick=()=>portal.close();
+ portal.querySelector('#etParentLogin').onsubmit=e=>{e.preventDefault();const code=e.target.code.value.trim().toUpperCase(),pin=e.target.pin.value;const student=eleves.find(x=>x.parentCode===code&&x.parentPin===pin);const out=portal.querySelector('#etParentResult');if(!student){out.innerHTML='<p role="alert">Identifiant ou PIN incorrect.</p>';return}
+ const paid=pays.filter(p=>p.id==student.id).reduce((s,p)=>s+(+p.montant||0),0),fee=+(prefs.frais[student.classe]||0),notes=student.notes||[];
+ const avg=notes.length?(notes.reduce((s,n)=>s+(+n.note||0),0)/notes.length).toFixed(2)+'/20':'Non disponible';
+ out.innerHTML=`<div class="box" style="margin-top:16px"><h3>${esc(student.nom)}</h3><p>Classe : <b>${esc(student.classe)}</b></p><p>Matricule : ${esc(mat(student))}</p><hr><h3>Scolarité</h3><p>Total versé : <b>${fmt(paid)}</b></p><p>Frais : <b>${fmt(fee)}</b></p><p>Reste à payer : <b>${fmt(Math.max(0,fee-paid))}</b></p><h3 style="margin-top:16px">Résultats scolaires</h3><p>Moyenne simple : <b>${avg}</b></p><ul>${notes.map(n=>`<li><span>${esc(n.mat)} · Trimestre ${n.tri||1}</span><b>${esc(n.note)}/20</b></li>`).join('')||'<li>Aucune note publiée.</li>'}</ul><p class="et-muted">Pour toute correction ou question, contactez l’établissement.</p></div>`;
+ };portal.showModal()}
+const login=$('#login');if(login){const btn=document.createElement('button');btn.type='button';btn.className='modif';btn.textContent='Espace parents';btn.style.marginTop='10px';btn.onclick=openPortal;login.append(btn)}
+const app=$('#app');if(app){const b=document.createElement('button');b.type='button';b.className='modif';b.textContent='Espace parents';b.style.position='fixed';b.style.top='12px';b.style.right='12px';b.style.width='auto';b.style.zIndex='5';b.onclick=openPortal;app.append(b)}
+// Résumé financier enrichi : recettes par période et impayés.
+const dash=$('[data-v="Tableau de bord"]');if(dash){const box=document.createElement('div');box.className='box';box.innerHTML='<h3>Résumé financier</h3><div class="et-access-grid"><div class="box">Recettes du mois<br><b id="etMonthIncome">—</b></div><div class="box">Recettes de la semaine<br><b id="etWeekIncome">—</b></div><div class="box">Élèves avec solde<br><b id="etUnpaidCount">—</b></div><div class="box">Reste total<br><b id="etRemaining">—</b></div></div><div class="et-actions"><button type="button" id="etPrintSummary">Imprimer le rapport</button></div>';dash.append(box);
+ const update=()=>{const now=new Date(),month=pays.filter(p=>{const d=new Date(p.date||0);return p.date&&d.getFullYear()===now.getFullYear()&&d.getMonth()===now.getMonth()}).reduce((s,p)=>s+(+p.montant||0),0),week=pays.filter(p=>{const d=new Date(p.date||0);return p.date&&(now-d)<7*86400000&&(now-d)>=0}).reduce((s,p)=>s+(+p.montant||0),0);let rem=0,count=0;eleves.forEach(e=>{const paid=pays.filter(p=>p.id==e.id).reduce((s,p)=>s+(+p.montant||0),0),r=Math.max(0,(+prefs.frais[e.classe]||0)-paid);if(r){count++;rem+=r}});box.querySelector('#etMonthIncome').textContent=fmt(month);box.querySelector('#etWeekIncome').textContent=fmt(week);box.querySelector('#etUnpaidCount').textContent=count;box.querySelector('#etRemaining').textContent=fmt(rem)};update();
+ box.querySelector('#etPrintSummary').onclick=()=>{const rows=eleves.map(e=>{const paid=pays.filter(p=>p.id==e.id).reduce((s,p)=>s+(+p.montant||0),0),fee=+(prefs.frais[e.classe]||0);return `<tr><td>${esc(e.nom)}</td><td>${esc(e.classe)}</td><td>${fmt(paid)}</td><td>${fmt(Math.max(0,fee-paid))}</td></tr>`}).join('');const area=$('#etPrintArea');area.hidden=false;area.innerHTML=`<h1>${esc(prefs.ecole||'DigiSchool')} — Rapport financier</h1><p>Édité le ${new Date().toLocaleDateString('fr-FR')}</p><table style="width:100%;border-collapse:collapse" border="1" cellpadding="8"><tr><th>Élève</th><th>Classe</th><th>Versé</th><th>Reste</th></tr>${rows}</table>`;window.print();area.hidden=true};
+}
+})();
+</script>
+
 </body>
+
+<script id="digischool-user-management">
+(()=>{
+ 'use strict';
+ const main=document.querySelector('#app main'), nav=document.querySelector('#app nav');
+ if(!main||!nav||document.querySelector('[data-v="Utilisateurs"]')) return;
+ const section=document.createElement('section'); section.dataset.v='Utilisateurs'; section.hidden=true;
+ section.innerHTML=`
+  <h1>Gestion des utilisateurs</h1>
+  <p class="ds-muted" style="margin:-8px 0 16px">Préparez les profils et définissez les rôles de chaque membre de la communauté scolaire.</p>
+  <div class="box" style="border-left:4px solid var(--rouge);margin-bottom:16px">
+   <b>Mode démonstration</b>
+   <p style="margin:6px 0 0">Cette version enregistre les profils sur cet appareil. Elle ne crée pas encore de véritables identifiants de connexion et ne protège pas les pages par authentification. La connexion sécurisée et l'isolation des établissements seront activées avec le serveur DigiSchool.</p>
+  </div>
+  <div class="cols">
+   <form id="ds-user-form" class="box" style="display:grid;gap:12px;align-content:start">
+    <h3 id="ds-user-form-title">Ajouter un utilisateur</h3>
+    <label>Nom et prénoms<input name="nom" required maxlength="90" placeholder="Ex. : Koffi Ama"></label>
+    <label>Adresse e-mail<input name="email" type="email" required maxlength="120" placeholder="nom@exemple.com"></label>
+    <label>Rôle<select name="role" required>
+     <option value="Administrateur">Administrateur</option><option value="Secrétariat">Secrétariat</option><option value="Comptabilité">Comptabilité</option><option value="Surveillant">Surveillant</option><option value="Enseignant">Enseignant</option><option value="Parent">Parent</option><option value="Élève">Élève</option>
+    </select></label>
+    <p id="ds-role-help" class="ds-muted" aria-live="polite"></p>
+    <div style="display:flex;gap:8px;flex-wrap:wrap"><button type="submit" id="ds-user-submit">Enregistrer le profil</button><button type="button" class="modif" id="ds-user-cancel" hidden>Annuler</button></div>
+    <small id="ds-user-status" role="status"></small>
+   </form>
+   <div class="box">
+    <h3>Profils enregistrés</h3><p class="ds-muted">La liste des personnes auxquelles l'établissement souhaite attribuer un rôle.</p>
+    <div id="ds-user-list"></div>
+   </div>
+  </div>
+  <div class="box" style="margin-top:16px"><h3>Droits associés aux rôles</h3><p class="ds-muted">Aperçu des rubriques prévues pour chaque rôle. Ces restrictions sont indicatives dans cette version locale.</p><div class="ds-table-wrap"><table class="ds-table"><thead><tr><th>Rôle</th><th>Accès prévus</th></tr></thead><tbody id="ds-role-matrix"></tbody></table></div></div>`;
+ const school=main.querySelector('[data-v="Mon Etablissement"]');
+ if(school) school.after(section); else main.append(section);
+ const settingsBtn=[...nav.querySelectorAll('button')].find(b=>b.textContent.trim()==='Réglages');
+ const userBtn=document.createElement('button');userBtn.type='button';userBtn.textContent='Utilisateurs';userBtn.onclick=()=>show('Utilisateurs');
+ if(settingsBtn)nav.insertBefore(userBtn,settingsBtn);else nav.append(userBtn);
+ // Retire l'ancien petit bloc de profils qui se trouvait dans Réglages.
+ const oldTeam=[...document.querySelectorAll('[data-v="Réglages"] .box')].find(x=>x.querySelector('h3')?.textContent.trim()==="Comptes de l'équipe");
+ if(oldTeam)oldTeam.remove();
+ const roleRights={
+  'Administrateur':['Toutes les rubriques et tous les paramètres'],
+  'Secrétariat':['Accueil','Tableau de bord','Élèves','Mon Etablissement (lecture)'],
+  'Comptabilité':['Accueil','Tableau de bord','Paiements','Rapports financiers'],
+  'Surveillant':['Accueil','Tableau de bord','Élèves (consultation)','Emploi du temps'],
+  'Enseignant':['Accueil','Tableau de bord','Notes','Emploi du temps'],
+  'Parent':['Espace parents : dossier de son enfant uniquement'],
+  'Élève':['Espace élève : ses résultats uniquement']
+ };
+ const key='digischool-utilisateurs:'+((typeof CLE!=='undefined'&&CLE)||'edutogo');
+ let users=[];try{users=JSON.parse(localStorage.getItem(key)||'[]');if(!Array.isArray(users))users=[]}catch(e){users=[]}
+ const form=section.querySelector('#ds-user-form'), list=section.querySelector('#ds-user-list'), help=section.querySelector('#ds-role-help'), status=section.querySelector('#ds-user-status');
+ let editing=null;
+ const safe=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ const persist=()=>{try{localStorage.setItem(key,JSON.stringify(users));return true}catch(e){status.textContent='Stockage insuffisant : impossible d’enregistrer ce profil.';return false}};
+ const updateHelp=()=>{const role=form.elements.role.value;help.textContent='Accès prévus : '+(roleRights[role]||[]).join(' · ')};
+ const draw=()=>{
+  list.innerHTML=users.map((u,i)=>`<div class="box" style="display:flex;justify-content:space-between;gap:12px;align-items:center;margin:10px 0;flex-wrap:wrap"><span><b>${safe(u.nom)}</b><br><small>${safe(u.email)}</small><br><span class="tag">${safe(u.role)}</span></span><span style="display:flex;gap:6px"><button type="button" class="modif" data-user-edit="${i}">Modifier</button><button type="button" class="suppr" data-user-del="${i}">Supprimer</button></span></div>`).join('')||'<p class="ds-muted">Aucun utilisateur ajouté pour le moment.</p>';
+  section.querySelector('#ds-role-matrix').innerHTML=Object.entries(roleRights).map(([r,rights])=>`<tr><td><b>${safe(r)}</b></td><td>${safe(rights.join(' · '))}</td></tr>`).join('');
+ };
+ const reset=()=>{editing=null;form.reset();form.elements.role.value='Enseignant';section.querySelector('#ds-user-form-title').textContent='Ajouter un utilisateur';section.querySelector('#ds-user-submit').textContent='Enregistrer le profil';section.querySelector('#ds-user-cancel').hidden=true;status.textContent='';updateHelp()};
+ form.elements.role.addEventListener('change',updateHelp);
+ form.addEventListener('submit',e=>{
+  e.preventDefault();const nom=form.elements.nom.value.trim(),email=form.elements.email.value.trim().toLowerCase(),role=form.elements.role.value;
+  if(!nom||!email)return;
+  if(users.some((u,i)=>u.email.toLowerCase()===email&&i!==editing)){status.textContent='Cette adresse e-mail est déjà utilisée.';return}
+  const item={nom,email,role};
+  if(editing===null)users.push(item);else users[editing]=item;
+  if(!persist())return;draw();reset();status.textContent='Profil enregistré sur cet appareil.';
+ });
+ section.querySelector('#ds-user-cancel').onclick=reset;
+ section.addEventListener('click',e=>{
+  const edit=e.target.closest('[data-user-edit]');
+  if(edit){editing=Number(edit.dataset.userEdit);const u=users[editing];if(!u)return;form.elements.nom.value=u.nom;form.elements.email.value=u.email;form.elements.role.value=u.role;section.querySelector('#ds-user-form-title').textContent='Modifier un utilisateur';section.querySelector('#ds-user-submit').textContent='Enregistrer les changements';section.querySelector('#ds-user-cancel').hidden=false;updateHelp();form.scrollIntoView({behavior:'smooth',block:'start'});return}
+  const del=e.target.closest('[data-user-del]');if(del){const i=Number(del.dataset.userDel);if(!Number.isInteger(i)||!users[i])return;if(!confirm('Supprimer ce profil de la liste ?'))return;users.splice(i,1);persist();draw();if(editing===i)reset();}
+ });
+ reset();draw();
+})();
+</script>
+
 </html>
 <!-- Correctif mobile ciblé : calendrier masqué et tableau de bord mieux équilibré -->
-<style id="edutech-mobile-dashboard-fix">
+<style id="DigiSchool-mobile-dashboard-fix">
 /* Le mini-calendrier n'apporte rien sur le tableau de bord mobile et se comprimait en colonne. */
 @media screen and (max-width: 699px) {
   #days { display: none !important; }
@@ -1067,3 +1286,165 @@ if(dash){const box=addBox(dash,'Points à surveiller',`<div id="etAlerts" class=
   [data-v="Tableau de bord"] .stats b { font-size: 1.25rem !important; }
 }
 </style>
+
+<!-- DigiSchool : informations établissement, emploi du temps et actualités -->
+<style id="digischool-pronote-dashboard">
+.ds-dashboard-extra{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:16px}
+.ds-dashboard-extra>.box{min-width:0;margin:0}
+.ds-dashboard-extra h3{font-size:1.05rem;margin:0 0 12px}
+.ds-muted{color:var(--mut);font-size:.84rem}
+.ds-form{display:grid;gap:9px;margin-top:12px}
+.ds-form .ds-row{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.ds-form button{width:auto;justify-self:start;padding-inline:18px}
+.ds-list{margin-top:10px}
+.ds-list li{align-items:flex-start;font-size:.88rem}
+.ds-list li span{min-width:0;overflow-wrap:anywhere}
+.ds-delete{width:auto;min-height:30px;padding:4px 9px;background:transparent;color:#ff8093;border:1px solid #ff809355;font-size:.75rem}
+.ds-table-wrap{overflow-x:auto;margin-top:10px}
+.ds-table{width:100%;border-collapse:collapse;min-width:470px;font-size:.82rem}
+.ds-table th,.ds-table td{padding:9px 10px;border-bottom:1px solid var(--line);text-align:left}
+.ds-table th{color:var(--mut);font-weight:600}
+.ds-school-name{font-size:1.2rem;font-weight:700;margin-bottom:3px}
+.ds-school-meta{display:flex;flex-wrap:wrap;gap:7px 14px;color:var(--mut);font-size:.82rem}
+.ds-empty{padding:12px 0;color:var(--mut);font-size:.85rem}
+@media(max-width:760px){.ds-dashboard-extra{grid-template-columns:1fr}}
+@media(max-width:430px){.ds-form .ds-row{grid-template-columns:1fr}.ds-form button{width:100%}}
+</style>
+<script id="digischool-pronote-dashboard-script">
+(()=>{
+ const dash=document.querySelector('[data-v="Tableau de bord"]');
+ if(!dash || typeof prefs==='undefined' || typeof save!=='function') return;
+ prefs.planning=Array.isArray(prefs.planning)?prefs.planning:[];
+ prefs.actualites=Array.isArray(prefs.actualites)?prefs.actualites:[];
+ const safe=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ const extra=document.createElement('div');extra.className='ds-dashboard-extra';
+ extra.innerHTML=`
+  <section class="box" aria-labelledby="ds-school-title">
+   <h3 id="ds-school-title">Mon établissement</h3>
+   <div class="ds-school-name" id="ds-school-name"></div>
+   <div class="ds-school-meta" id="ds-school-meta"></div>
+   <form class="ds-form" id="ds-school-form">
+    <input name="ecole" maxlength="90" placeholder="Nom de l’établissement" aria-label="Nom de l’établissement">
+    <div class="ds-row"><input name="directeur" maxlength="70" placeholder="Directeur / Directrice"><input name="annee" maxlength="30" placeholder="Année scolaire (ex. 2026-2027)"></div>
+    <div class="ds-row"><input name="telephone" type="tel" maxlength="25" placeholder="Téléphone"><input name="adresse" maxlength="100" placeholder="Adresse"></div>
+    <div class="ds-logo-upload">
+     <label for="ds-logo-file">Logo de l’établissement (PNG, JPG ou WebP — 1 Mo maximum)</label>
+     <div class="ds-row" style="align-items:center">
+      <img id="ds-logo-preview" class="ds-logo-preview" alt="Aperçu du logo" hidden>
+      <input id="ds-logo-file" type="file" accept="image/png,image/jpeg,image/webp" aria-label="Importer le logo de l’établissement">
+      <button id="ds-logo-remove" type="button" class="ds-delete" hidden>Supprimer le logo</button>
+     </div>
+    </div>
+    <button type="submit">Enregistrer les informations</button>
+   </form>
+  </section>
+  <section class="box">
+   <h3>Actualités et annonces</h3>
+   <p class="ds-muted">Publiez ici les informations importantes destinées à l’équipe de l’établissement.</p>
+   <form class="ds-form" id="ds-news-form">
+    <input name="titre" required maxlength="90" placeholder="Titre de l’annonce">
+    <textarea name="texte" required rows="2" maxlength="400" placeholder="Votre message"></textarea>
+    <button type="submit">Publier l’annonce</button>
+   </form>
+   <ul class="ds-list" id="ds-news-list"></ul>
+  </section>
+  <section class="box">
+   <h3>Emploi du temps</h3>
+   <p class="ds-muted">Ajoutez progressivement les cours de chaque classe.</p>
+   <form class="ds-form" id="ds-plan-form">
+    <div class="ds-row"><select name="jour" aria-label="Jour"><option>Lundi</option><option>Mardi</option><option>Mercredi</option><option>Jeudi</option><option>Vendredi</option><option>Samedi</option></select><select name="classe" aria-label="Classe"></select></div>
+    <div class="ds-row"><input name="debut" type="time" required aria-label="Heure de début"><input name="fin" type="time" required aria-label="Heure de fin"></div>
+    <div class="ds-row"><input name="matiere" required maxlength="50" placeholder="Matière"><input name="enseignant" maxlength="70" placeholder="Enseignant"></div>
+    <button type="submit">Ajouter au planning</button>
+   </form>
+   <div class="ds-table-wrap"><table class="ds-table"><thead><tr><th>Jour</th><th>Horaire</th><th>Classe</th><th>Matière / enseignant</th><th></th></tr></thead><tbody id="ds-plan-list"></tbody></table></div>
+   <p class="ds-empty" id="ds-plan-empty">Aucun cours ajouté pour le moment.</p>
+  </section>
+  <section class="box">
+   <h3>À suivre aujourd’hui</h3>
+   <p class="ds-muted">Un aperçu rapide des éléments qui demandent votre attention.</p>
+   <ul class="ds-list" id="ds-notifications"></ul>
+  </section>`;
+ dash.append(extra);
+ // Espace principal dédié aux informations de l'établissement.
+ const schoolSection=document.createElement('section');
+ schoolSection.dataset.v='Mon Etablissement';
+ schoolSection.innerHTML='<h1>Mon Etablissement</h1><p class="ds-muted" style="margin:-10px 0 16px">Gérez l’identité et les coordonnées de votre établissement.</p>';
+ const schoolCard=extra.querySelector('[aria-labelledby="ds-school-title"]');
+ if(schoolCard) schoolSection.append(schoolCard);
+ const main=document.querySelector('#app main');
+ const assistantSection=main.querySelector('[data-v="Assistant"]');
+ const settingsSection=main.querySelector('[data-v="Réglages"]');
+ // Ordre des rubriques : ... Notes, Assistant, Mon Etablissement, Réglages.
+ main.insertBefore(schoolSection,assistantSection);
+ if(assistantSection)main.insertBefore(assistantSection,schoolSection);
+ if(settingsSection)main.insertBefore(settingsSection,main.querySelector('footer'));
+ const schoolNav=document.createElement('button');
+ schoolNav.type='button';schoolNav.textContent='Mon Etablissement';schoolNav.onclick=()=>show('Mon Etablissement');
+ const nav=document.querySelector('nav');nav.append(schoolNav);
+ const settingsNav=[...nav.querySelectorAll('button')].find(b=>b.textContent.trim()==='Réglages');
+ if(settingsNav)nav.append(settingsNav); // Réglages est toujours le dernier onglet.
+ const schoolForm=schoolSection.querySelector('#ds-school-form');
+ const newsForm=extra.querySelector('#ds-news-form');
+ const planForm=extra.querySelector('#ds-plan-form');
+ const weekdays=['Lundi','Mardi','Mercredi','Jeudi','Vendredi','Samedi'];
+ planForm.elements.classe.innerHTML=CLASSES.map(c=>`<option value="${safe(c)}">${safe(c)}</option>`).join('');
+ function drawSchool(){
+  schoolSection.querySelector('#ds-school-name').textContent=prefs.ecole||'Nom de l’établissement non renseigné';
+  const meta=[prefs.directeur&&'Direction : '+prefs.directeur,prefs.annee&&'Année : '+prefs.annee,prefs.telephone&&'Tél. : '+prefs.telephone,prefs.adresse&&prefs.adresse].filter(Boolean);
+  schoolSection.querySelector('#ds-school-meta').textContent=meta.join(' · ')||'Complétez les informations de votre établissement.';
+  ['ecole','directeur','annee','telephone','adresse'].forEach(k=>schoolForm.elements[k].value=prefs[k]||'');
+  const logoPreview=schoolSection.querySelector('#ds-logo-preview'), logoRemove=schoolSection.querySelector('#ds-logo-remove');
+  logoPreview.src=prefs.logo||'';logoPreview.hidden=!prefs.logo;logoRemove.hidden=!prefs.logo;
+  if(typeof window.refreshDigiSchoolHome==='function') window.refreshDigiSchoolHome();
+ }
+ function drawNews(){
+  const list=extra.querySelector('#ds-news-list');
+  list.innerHTML=prefs.actualites.slice().reverse().map((n,i)=>`<li><span><b>${safe(n.titre)}</b><br>${safe(n.texte)}<br><small>${safe(n.date||'')}</small></span><button type="button" class="ds-delete" data-news="${prefs.actualites.length-1-i}">Retirer</button></li>`).join('')||'<li class="ds-empty">Aucune annonce publiée.</li>';
+ }
+ function drawPlan(){
+  const sorted=prefs.planning.map((p,i)=>({...p,index:i})).sort((a,b)=>weekdays.indexOf(a.jour)-weekdays.indexOf(b.jour)||a.debut.localeCompare(b.debut));
+  extra.querySelector('#ds-plan-list').innerHTML=sorted.map(p=>`<tr><td>${safe(p.jour)}</td><td>${safe(p.debut)}–${safe(p.fin)}</td><td>${safe(p.classe)}</td><td><b>${safe(p.matiere)}</b>${p.enseignant?'<br><small>'+safe(p.enseignant)+'</small>':''}</td><td><button type="button" class="ds-delete" data-plan="${p.index}" aria-label="Supprimer ce cours">×</button></td></tr>`).join('');
+  extra.querySelector('#ds-plan-empty').hidden=sorted.length>0;
+ }
+ function drawNotifications(){
+  const noPay=eleves.filter(e=>!pays.some(p=>p.id==e.id)).length;
+  const noNote=eleves.filter(e=>!(e.notes||[]).length).length;
+  const today=weekdays[(new Date().getDay()+6)%7];
+  const courses=prefs.planning.filter(p=>p.jour===today).length;
+  const rows=[`${noPay} élève(s) sans versement enregistré.`,`${noNote} élève(s) sans note saisie.`,`${courses} cours planifié(s) aujourd’hui (${today}).`,`${prefs.actualites.length} annonce(s) publiée(s).`];
+  extra.querySelector('#ds-notifications').innerHTML=rows.map(t=>`<li>${safe(t)}</li>`).join('');
+ }
+ schoolForm.addEventListener('submit',ev=>{
+  ev.preventDefault();const d=Object.fromEntries(new FormData(schoolForm));
+  Object.assign(prefs,d);save();drawSchool();
+ });
+ const logoFile=schoolSection.querySelector('#ds-logo-file');
+ logoFile.addEventListener('change',()=>{
+  const file=logoFile.files&&logoFile.files[0];if(!file)return;
+  if(!['image/png','image/jpeg','image/webp'].includes(file.type)){alert('Format non accepté. Choisissez une image PNG, JPG ou WebP.');logoFile.value='';return;}
+  if(file.size>1024*1024){alert('Le logo doit peser 1 Mo maximum.');logoFile.value='';return;}
+  const reader=new FileReader();
+  reader.onload=()=>{prefs.logo=String(reader.result||'');try{localStorage.setItem(CLE,JSON.stringify({v:2,eleves,pays,prefs}));drawSchool();if(typeof window.refreshDigiSchoolHome==='function')window.refreshDigiSchoolHome();}catch(err){delete prefs.logo;alert('Le stockage du navigateur est plein. Essayez avec un logo plus léger.');drawSchool();}};
+  reader.onerror=()=>alert('Impossible de lire cette image.');reader.readAsDataURL(file);
+ });
+ schoolSection.querySelector('#ds-logo-remove').addEventListener('click',()=>{delete prefs.logo;save();logoFile.value='';drawSchool();if(typeof window.refreshDigiSchoolHome==='function')window.refreshDigiSchoolHome();});
+ newsForm.addEventListener('submit',ev=>{
+  ev.preventDefault();const d=Object.fromEntries(new FormData(newsForm));
+  prefs.actualites.push({titre:d.titre.trim(),texte:d.texte.trim(),date:new Date().toLocaleDateString('fr-FR')});
+  prefs.actualites=prefs.actualites.slice(-30);save();newsForm.reset();drawNews();drawNotifications();
+ });
+ planForm.addEventListener('submit',ev=>{
+  ev.preventDefault();const d=Object.fromEntries(new FormData(planForm));
+  if(d.fin<=d.debut){alert('L’heure de fin doit être après l’heure de début.');return;}
+  prefs.planning.push(d);save();planForm.elements.matiere.value='';planForm.elements.enseignant.value='';drawPlan();drawNotifications();
+ });
+ extra.addEventListener('click',ev=>{
+  const n=ev.target.closest('[data-news]');if(n){prefs.actualites.splice(+n.dataset.news,1);save();drawNews();drawNotifications();}
+  const p=ev.target.closest('[data-plan]');if(p){prefs.planning.splice(+p.dataset.plan,1);save();drawPlan();drawNotifications();}
+ });
+ const baseRender=render;
+ render=function(){baseRender();drawNotifications();};
+ drawSchool();drawNews();drawPlan();drawNotifications();
+})();
+</script>
