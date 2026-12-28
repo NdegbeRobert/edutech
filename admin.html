@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DigiSchool : Administration centrale</title>
+<style>
+:root{--ink:#f4f6f8;--mut:#c3ccd8;--line:#ffffff24;--pri:#a5dcff;color-scheme:dark}
+*{box-sizing:border-box;margin:0}
+[hidden]{display:none!important}
+body{font:15px/1.55 "Segoe UI",system-ui,sans-serif;color:var(--ink);min-height:100vh;padding:20px 14px;background:radial-gradient(60% 50% at 80% 0,#1c4a6e99,transparent),radial-gradient(50% 50% at 0 100%,#6e142666,transparent),#050608 fixed}
+main{max-width:1100px;margin:auto}
+h1{font-size:1.75rem}h2{font-size:1.2rem;margin-bottom:8px}
+.box{background:linear-gradient(135deg,#ffffff1f,#ffffff08 45%,#ffffff12);border:1px solid var(--line);border-radius:20px;padding:20px;margin-bottom:16px;backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px)}
+#connexion{max-width:400px;margin:10vh auto}
+form{display:grid;gap:12px;margin-top:14px}
+input,button{font:inherit;min-height:44px;padding:9px 14px;border-radius:12px;border:1px solid var(--line)}
+input{width:100%;background:#0006;color:var(--ink)}
+button{background:#f4f6f8;color:#0b0d11;font-weight:600;cursor:pointer}
+button.rouge{background:#8e2435;color:#fff}
+button.clair{background:transparent;color:var(--pri)}
+header{display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px;margin-bottom:16px}
+.actions{display:flex;gap:8px;flex-wrap:wrap}
+.stats{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
+.stats b{display:block;font-size:2rem}
+.defile{overflow-x:auto}
+table{width:100%;border-collapse:collapse;min-width:640px;font-size:.9rem}
+th,td{padding:10px;text-align:left;vertical-align:top;border-bottom:1px solid var(--line)}
+p,small{color:var(--mut)}
+</style>
+</head>
+<body>
+<main>
+<section id="connexion" class="box">
+  <h1>DigiSchool</h1>
+  <p>Administration centrale</p>
+  <form id="f">
+    <input id="email" type="email" required placeholder="Adresse e-mail" autocomplete="username">
+    <input id="mdp" type="password" required placeholder="Mot de passe" autocomplete="current-password">
+    <button>Se connecter</button>
+  </form>
+  <p id="msg" role="status"></p>
+</section>
+
+<section id="tableau" hidden>
+  <header>
+    <div><h1>Administration centrale</h1><p id="qui"></p></div>
+    <div class="actions"><button class="clair" id="actualiser">Actualiser</button><button class="rouge" id="sortir">Déconnexion</button></div>
+  </header>
+  <div class="stats">
+    <div class="box">En attente<b id="nbAttente"></b></div>
+    <div class="box">Établissements<b id="nbEtab"></b></div>
+    <div class="box">Approuvées<b id="nbOk"></b></div>
+    <div class="box">Refusées<b id="nbNon"></b></div>
+  </div>
+  <div class="box">
+    <h2>Demandes d’inscription</h2>
+    <p>Approuver crée automatiquement l’établissement et le compte du directeur, puis lui envoie un e-mail.</p>
+    <p id="retour" role="status"></p>
+    <div class="defile"><table><thead><tr><th>Établissement</th><th>Responsable</th><th>Coordonnées</th><th>Demande</th><th>Statut</th><th>Actions</th></tr></thead><tbody id="demandes"></tbody></table></div>
+  </div>
+  <div class="box">
+    <h2>Établissements inscrits</h2>
+    <div class="defile"><table><thead><tr><th>Nom</th><th>Direction</th><th>Téléphone</th><th>Création</th></tr></thead><tbody id="etabs"></tbody></table></div>
+  </div>
+</section>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+const db = supabase.createClient('https://tarsguayditwxlribobb.supabase.co', 'sb_publishable_KCSEDdkaO-Lkg4teEwk1iQ_4wbIAh_1', { auth: { storageKey: 'digischool-central' } })
+const $ = (id) => document.getElementById(id)
+const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => '&#' + c.charCodeAt(0) + ';')
+const date = (v) => v ? new Date(v).toLocaleString('fr-FR') : '—'
+const libelles = { pending: 'En attente', approved: 'Approuvée', rejected: 'Refusée' }
+
+async function ouvrir() {
+  const { data: { session } } = await db.auth.getSession()
+  if (!session) return
+  const { data: admin, error } = await db.rpc('is_platform_admin')
+  if (error || admin !== true) {
+    await db.auth.signOut()
+    $('msg').textContent = 'Ce compte n’est pas Super Administrateur.'
+    return
+  }
+  $('connexion').hidden = true
+  $('tableau').hidden = false
+  $('qui').textContent = 'Connecté : ' + session.user.email
+  charger()
+}
+
+async function charger() {
+  const [d, e] = await Promise.all([
+    db.from('establishment_requests').select('*').order('created_at', { ascending: false }),
+    db.from('establishments').select('name,director,phone,created_at').order('created_at', { ascending: false })
+  ])
+  if (d.error || e.error) {
+    $('retour').textContent = 'Chargement impossible : ' + (d.error || e.error).message
+    return
+  }
+  const nb = (s) => d.data.filter((x) => x.status === s).length
+  $('nbAttente').textContent = nb('pending')
+  $('nbOk').textContent = nb('approved')
+  $('nbNon').textContent = nb('rejected')
+  $('nbEtab').textContent = e.data.length
+  $('demandes').innerHTML = d.data.map((r) => `<tr>
+    <td><b>${esc(r.establishment_name)}</b><br><small>${esc(r.establishment_type)}<br>${esc([r.city, r.country].filter(Boolean).join(', '))}</small></td>
+    <td>${esc(r.director_name)}</td>
+    <td>${esc(r.email)}<br>${esc(r.phone)}</td>
+    <td>${date(r.created_at)}</td>
+    <td>${esc(libelles[r.status] || r.status)}</td>
+    <td>${r.status === 'pending' ? `<div class="actions"><button data-action="approved" data-id="${esc(r.id)}">Approuver</button><button class="rouge" data-action="rejected" data-id="${esc(r.id)}">Refuser</button></div>` : '—'}</td>
+  </tr>`).join('') || '<tr><td colspan="6">Aucune demande.</td></tr>'
+  $('etabs').innerHTML = e.data.map((x) => `<tr><td><b>${esc(x.name)}</b></td><td>${esc(x.director)}</td><td>${esc(x.phone)}</td><td>${date(x.created_at)}</td></tr>`).join('') || '<tr><td colspan="4">Aucun établissement.</td></tr>'
+}
+
+$('demandes').addEventListener('click', async (ev) => {
+  const b = ev.target.closest('[data-action]')
+  if (!b) return
+  const action = b.dataset.action
+  if (!confirm(action === 'approved' ? 'Approuver cette demande ?' : 'Refuser cette demande ?')) return
+  b.disabled = true
+  const { data: { user } } = await db.auth.getUser()
+  const { data, error } = await db.from('establishment_requests')
+    .update({ status: action, reviewed_by: user.id, reviewed_at: new Date().toISOString() })
+    .eq('id', b.dataset.id).eq('status', 'pending').select('id')
+  if (error || !data.length) {
+    $('retour').textContent = 'Modification impossible : ' + (error ? error.message : 'demande déjà traitée ou accès refusé.')
+    b.disabled = false
+    return
+  }
+  $('retour').textContent = action === 'approved' ? 'Demande approuvée. Création du compte en cours…' : 'Demande refusée.'
+  await charger()
+  setTimeout(charger, 4000)
+})
+
+$('f').addEventListener('submit', async (ev) => {
+  ev.preventDefault()
+  $('msg').textContent = 'Vérification…'
+  const { error } = await db.auth.signInWithPassword({ email: $('email').value.trim().toLowerCase(), password: $('mdp').value })
+  if (error) { $('msg').textContent = 'E-mail ou mot de passe incorrect.'; return }
+  $('msg').textContent = ''
+  ouvrir()
+})
+$('actualiser').onclick = charger
+$('sortir').onclick = async () => { await db.auth.signOut(); location.reload() }
+ouvrir()
+</script>
+</body>
+</html>
