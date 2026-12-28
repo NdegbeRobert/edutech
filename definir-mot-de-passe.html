@@ -8,6 +8,7 @@
 body{font:16px system-ui,sans-serif;background:#050608;color:#f4f6f8;max-width:360px;margin:10vh auto;padding:16px}
 input,button{box-sizing:border-box;width:100%;padding:12px;margin-top:12px;border-radius:12px;border:1px solid #444;font:inherit}
 input{background:#111;color:#fff}
+a{color:#a5dcff}
 </style>
 </head>
 <body>
@@ -17,6 +18,7 @@ input{background:#111;color:#fff}
   <button>Enregistrer</button>
 </form>
 <p id="info" role="status"></p>
+<p><a href="index.html">Aller à la connexion</a></p>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 const client = supabase.createClient('https://tarsguayditwxlribobb.supabase.co','sb_publishable_KCSEDdkaO-Lkg4teEwk1iQ_4wbIAh_1')
@@ -24,7 +26,13 @@ document.getElementById('f').addEventListener('submit', async e => {
   e.preventDefault()
   const info = document.getElementById('info')
   const { error } = await client.auth.updateUser({ password: document.getElementById('mdp').value })
-  info.textContent = error ? 'Impossible : ' + error.message + ' (le lien a peut-être expiré).' : 'Mot de passe enregistré.'
+  if (error) {
+    info.textContent = 'Impossible : ' + error.message + ' (le lien a peut-être expiré).'
+    return
+  }
+  info.textContent = 'Mot de passe enregistré. Ouverture de la connexion…'
+  await client.auth.signOut()
+  setTimeout(() => location.replace('index.html'), 1500)
 })
 </script>
 </body>
